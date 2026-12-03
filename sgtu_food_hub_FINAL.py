@@ -1274,6 +1274,12 @@ def _apply_time_xaxis(fig: go.Figure, title: str = "Время суток") -> N
 def _init_app_state() -> None:
     if "ui_theme" not in st.session_state:
         st.session_state.ui_theme = "light"
+    if "top_notice" not in st.session_state:
+        st.session_state.top_notice = None
+    if "active_student_tab" not in st.session_state:
+        st.session_state.active_student_tab = "menu"
+    if "active_admin_tab" not in st.session_state:
+        st.session_state.active_admin_tab = "lag"
     if "students_db" not in st.session_state:
         st.session_state.students_db = [dict(s, favorites=list(s["favorites"])) for s in DEFAULT_STUDENTS]
     if "logged_zachetka" not in st.session_state:
@@ -1296,10 +1302,49 @@ def _init_app_state() -> None:
         ]
 
 
+def _notify(message: str) -> None:
+    """Показывает верхнее кликабельное уведомление (исчезает по клику на саму плашку)."""
+    st.session_state.top_notice = message
+
+
+def _render_stateful_tabs(tab_specs: List[Tuple[str, str]], state_key: str) -> str:
+    """Вкладки с жёсткой фиксацией в session_state — никогда не сбрасываются при удалении/правке."""
+    valid_ids = [tid for tid, _ in tab_specs]
+    if st.session_state.get(state_key) not in valid_ids:
+        st.session_state[state_key] = valid_ids[0]
+    current = st.session_state[state_key]
+    cols = st.columns(len(tab_specs))
+    for col, (tid, lbl) in zip(cols, tab_specs):
+        with col:
+            is_act = tid == current
+            if st.button(
+                lbl,
+                key=f"navtab_{state_key}_{tid}",
+                type="primary" if is_act else "secondary",
+                use_container_width=True,
+            ):
+                if tid != current:
+                    st.session_state[state_key] = tid
+                    st.rerun()
+    st.markdown("<div style='height:6px;'></div>", unsafe_allow_html=True)
+    return st.session_state[state_key]
+
+
 def _render_theme_toggle_corner() -> None:
-    """Кнопка переключения Светлой и Тёмной темы в правом верхнем углу экрана."""
+    """Верхняя панель: кликабельное уведомление (слева, закрывается кликом по всей плашке) + кнопка темы (справа)."""
     dark = _is_dark()
-    _c_left, c_right = st.columns([6.5, 1.5])
+    c_left, c_right = st.columns([6.5, 1.5])
+    with c_left:
+        notice = st.session_state.get("top_notice")
+        if notice:
+            if st.button(
+                f"🔔 {notice}   ·   (нажмите, чтобы скрыть)",
+                key="top_notice_dismiss_btn",
+                type="secondary",
+                use_container_width=True,
+            ):
+                st.session_state.top_notice = None
+                st.rerun()
     with c_right:
         btn_lbl = "☀️ Светлая тема" if dark else "🌙 Тёмная тема"
         if st.button(btn_lbl, key="global_theme_toggle", use_container_width=True):
@@ -1382,7 +1427,7 @@ def _apply_theme_css() -> None:
         [data-testid="stAlert"] p, [data-testid="stAlert"] span,
         [data-testid="stAlert"] strong {{ color: {text_c} !important; }}
 
-        /* Поля ввода, поиск, selectbox и multiselect — 0% белого в тёмной теме */
+        /* Поля ввода, поиск, selectbox и multiselect (включая внешние рамки и стрелки справа) — 0% белого */
         .stApp [data-testid="stTextInputRootElement"],
         .stApp [data-testid="stTextInputRootElement"] > div,
         .stApp [data-testid="stTextInputRootElement"] input,
@@ -1391,13 +1436,19 @@ def _apply_theme_css() -> None:
         .stApp div[data-baseweb="input"] input,
         .stApp div[data-baseweb="base-input"] input,
         .stApp [data-baseweb="select"],
-        .stApp [data-baseweb="select"] > div,
-        .stApp [data-baseweb="select"] > div > div,
+        .stApp [data-baseweb="select"] div,
         .stApp [data-baseweb="select"] input,
-        .stApp .stSelectbox [data-baseweb="select"] > div,
-        .stApp .stMultiSelect [data-baseweb="select"] > div,
+        .stApp [class*="stSelectbox"] div:not(:has([data-testid="stWidgetLabel"])):has([role="combobox"]),
+        .stApp [class*="stSelectbox"] div:not(:has([data-testid="stWidgetLabel"])):has([role="combobox"]) div,
+        .stApp [class*="stMultiSelect"] div:not(:has([data-testid="stWidgetLabel"])):has([role="combobox"]),
+        .stApp [class*="stMultiSelect"] div:not(:has([data-testid="stWidgetLabel"])):has([role="combobox"]) div,
+        .stApp div:not(:has([data-testid="stWidgetLabel"])):has(> [role="combobox"]),
+        .stApp div:not(:has([data-testid="stWidgetLabel"])):has(> [role="combobox"]) > div,
+        .stApp div:not(:has([data-testid="stWidgetLabel"])):has(> div > [role="combobox"]),
+        .stApp div:not(:has([data-testid="stWidgetLabel"])):has(> div > [role="combobox"]) > div,
         .stApp [role="combobox"] {{
             background-color: {input_bg} !important;
+            background: {input_bg} !important;
             border-color: {border_c} !important;
             color: {text_c} !important;
             -webkit-text-fill-color: {text_c} !important;
@@ -1408,18 +1459,26 @@ def _apply_theme_css() -> None:
             opacity: 1 !important;
         }}
         .stApp [data-baseweb="select"] span,
-        .stApp [data-baseweb="select"] div {{
+        .stApp [data-baseweb="select"] div,
+        .stApp [class*="stSelectbox"] div:not(:has([data-testid="stWidgetLabel"])) span,
+        .stApp [class*="stMultiSelect"] div:not(:has([data-testid="stWidgetLabel"])) span {{
             color: {text_c} !important;
             -webkit-text-fill-color: {text_c} !important;
         }}
         .stApp [data-baseweb="select"] svg,
-        .stApp [data-baseweb="input"] svg {{
+        .stApp [data-baseweb="input"] svg,
+        .stApp [class*="stSelectbox"] svg,
+        .stApp [class*="stMultiSelect"] svg,
+        .stApp div:not(:has([data-testid="stWidgetLabel"])):has([role="combobox"]) svg {{
             fill: {text_c} !important;
             color: {text_c} !important;
         }}
+        /* Выбранные теги внутри multiselect — поверх базового правила */
+        .stApp [class*="stMultiSelect"] [data-baseweb="tag"],
         .stApp [data-baseweb="select"] [data-baseweb="tag"],
         .stApp [data-baseweb="tag"] {{
             background-color: {tag_bg} !important;
+            background: {tag_bg} !important;
             border: 1px solid {BRAND_TERRA} !important;
             color: {text_c} !important;
         }}
@@ -1427,12 +1486,30 @@ def _apply_theme_css() -> None:
         .stApp [data-baseweb="tag"] svg {{
             color: {text_c} !important;
             fill: {text_c} !important;
+            -webkit-text-fill-color: {text_c} !important;
         }}
 
-        /* Выпадающие меню, поповеры и expander */
+        /* Системные всплывающие уведомления (toast) и порталы выпадающих меню вне .stApp */
+        [data-testid="stToastContainer"] [data-testid="stToast"],
+        [data-testid="stToast"] {{
+            background-color: {alert_bg} !important;
+            background: {alert_bg} !important;
+            border: 1px solid {BRAND_TERRA} !important;
+            color: {text_c} !important;
+            border-radius: 12px !important;
+        }}
+        [data-testid="stToast"] *,
+        [data-testid="stToast"] svg {{
+            color: {text_c} !important;
+            fill: {text_c} !important;
+            -webkit-text-fill-color: {text_c} !important;
+        }}
         [data-baseweb="popover"], [data-baseweb="popover"] > div,
         [data-testid="stPopoverBody"], [data-baseweb="menu"],
-        ul[role="listbox"], ul[role="listbox"] li, li[role="option"] {{
+        [data-testid="stSelectboxVirtualDropdown"],
+        [data-testid="stSelectboxVirtualDropdownEmpty"],
+        ul[role="listbox"], ul[role="listbox"] li,
+        [role="listbox"], [role="option"] {{
             background-color: {card_bg} !important;
             border-color: {border_c} !important;
             color: {text_c} !important;
@@ -1720,7 +1797,7 @@ def _render_student_login() -> Optional[dict]:
                 found = next((s for s in students if s["zachetka"] == code), None)
                 if found:
                     st.session_state.logged_zachetka = found["zachetka"]
-                    st.toast(f"Добро пожаловать, {found['fio']}!")
+                    _notify(f"Добро пожаловать, {found['fio']}!")
                     st.rerun()
                 else:
                     st.error("Зачётка не найдена. Проверьте номер или зарегистрируйте новую справа.")
@@ -1767,7 +1844,7 @@ def _render_student_login() -> Optional[dict]:
                         }
                     )
                     st.session_state.logged_zachetka = zc
-                    st.toast(f"Зачётка № {zc} ({new_bld}) зарегистрирована!")
+                    _notify(f"Зачётка № {zc} ({new_bld}) зарегистрирована!")
                     st.rerun()
 
     with st.expander("📋 Список действующих зачёток по корпусам"):
@@ -1879,8 +1956,10 @@ def _render_dish_card(item: dict, stu: dict, key_prefix: str, is_guest: bool = F
                 if st.button(fav_lbl, key=f"{key_prefix}_fav_{item['name']}", use_container_width=True):
                     if item["name"] in stu["favorites"]:
                         stu["favorites"].remove(item["name"])
+                        _notify(f"«{item['name']}» убрано из Избранного")
                     else:
                         stu["favorites"].append(item["name"])
+                        _notify(f"«{item['name']}» добавлено в Избранное")
                     st.rerun()
             with a2:
                 if out_of_stock:
@@ -1894,7 +1973,7 @@ def _render_dish_card(item: dict, stu: dict, key_prefix: str, is_guest: bool = F
                                 "carbs": item["carbs"], "prep_min": item["total_min"], "removed": [], "addons": [],
                             }
                         )
-                        st.toast(f"«{item['name']}» добавлено в Конструктор заказа!")
+                        _notify(f"«{item['name']}» добавлено в Конструктор заказа!")
                         st.rerun()
             with a3:
                 with st.popover("⭐ Оценить (1–5)"):
@@ -1911,7 +1990,7 @@ def _render_dish_card(item: dict, stu: dict, key_prefix: str, is_guest: bool = F
                             stu["campus_score"] = min(100, stu["campus_score"] + 2)
                         st.session_state.menu_ratings[item["name"]] = [r_sum, r_cnt]
                         st.session_state.user_rated[rate_key] = new_rate
-                        st.toast(f"Оценка {new_rate}/5 сохранена (+2 Б по системе «Пряник»)!")
+                        _notify(f"Оценка {new_rate}/5 сохранена (+2 Б по системе «Пряник»)!")
                         st.rerun()
 
 
@@ -2085,36 +2164,31 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
                             )
                         names_txt = " + ".join(p["name"] for p in picked)
                         total_p = sum(p["final_price"] for p in picked)
-                        st.toast(f"Добавлено: {names_txt} ({total_p} ₽). Перейдите в «Конструктор» для оплаты.")
+                        _notify(f"Добавлено: {names_txt} ({total_p} ₽). Перейдите в «Конструктор» для оплаты.")
                         st.rerun()
 
-    # У гостя нет вкладок «Избранное» и «Конструктор»
+    # Вкладки с сохранением позиции (удаление/изменение никогда не перекидывает в главное меню)
     if is_guest:
-        st_tab1, st_tab4, st_tab_hm, st_tab5, st_tab6 = st.tabs(
-            [
-                "🍽️ Полное меню",
-                "🕐 Расписание пар и корпуса",
-                "🔥 Тепловые карты",
-                "⚖️ Кнут и пряник",
-                "🤖 Ассистент",
-            ]
-        )
-        st_tab2 = None
-        st_tab3 = None
+        tab_specs = [
+            ("menu", "🍽️ Полное меню"),
+            ("schedule", "🕐 Пары и корпуса"),
+            ("heatmaps", "🔥 Тепловые карты"),
+            ("carrot_stick", "⚖️ Кнут и пряник"),
+            ("assistant", "🤖 Ассистент"),
+        ]
     else:
-        st_tab1, st_tab2, st_tab3, st_tab4, st_tab_hm, st_tab5, st_tab6 = st.tabs(
-            [
-                "🍽️ Полное меню",
-                f"❤️ Избранное ({len(stu['favorites'])})",
-                f"🛒 Конструктор ({len(st.session_state.cart)})",
-                "🕐 Расписание пар и корпуса",
-                "🔥 Тепловые карты",
-                "⚖️ Кнут и пряник",
-                "🤖 Ассистент",
-            ]
-        )
+        tab_specs = [
+            ("menu", "🍽️ Полное меню"),
+            ("favorites", f"❤️ Избранное ({len(stu['favorites'])})"),
+            ("builder", f"🛒 Конструктор ({len(st.session_state.cart)})"),
+            ("schedule", "🕐 Пары и корпуса"),
+            ("heatmaps", "🔥 Тепловые карты"),
+            ("carrot_stick", "⚖️ Кнут и пряник"),
+            ("assistant", "🤖 Ассистент"),
+        ]
+    active_tab = _render_stateful_tabs(tab_specs, "active_student_tab")
 
-    with st_tab1:
+    if active_tab == "menu":
         with st.container(border=True):
             st.subheader("🔎 Поиск и фильтры меню")
             f1, f2, f3, f4 = st.columns([1.8, 1.1, 1.1, 1.2])
@@ -2198,18 +2272,17 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
             for item in filtered:
                 _render_dish_card(item, stu, "all", is_guest=is_guest)
 
-    if st_tab2 is not None:
-        with st_tab2:
-            fav_items = [m for m in menu_items if m["is_fav"]]
-            fav_items.sort(key=lambda x: (1 if x["stock"] <= 0 else 0, -x["week_sales"]))
-            if not fav_items:
-                st.info("Список Избранного пуст. Нажмите «❤️ В избранное» на любом блюде.")
-            else:
-                for item in fav_items:
-                    _render_dish_card(item, stu, "fav", is_guest=False)
+    elif active_tab == "favorites" and not is_guest:
+        fav_items = [m for m in menu_items if m["is_fav"]]
+        fav_items.sort(key=lambda x: (1 if x["stock"] <= 0 else 0, -x["week_sales"]))
+        if not fav_items:
+            st.info("Список Избранного пуст. Нажмите «❤️ В избранное» на любом блюде.")
+        else:
+            for item in fav_items:
+                _render_dish_card(item, stu, "fav", is_guest=False)
 
-    if st_tab3 is not None:
-        with st_tab3:
+    elif active_tab == "builder" and not is_guest:
+        if True:
             c_build, c_cart = st.columns([1.25, 1])
             with c_build:
                 with st.container(border=True):
@@ -2247,7 +2320,7 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
                                     "removed": rem_opts, "addons": sel_addons,
                                 }
                             )
-                            st.toast(f"«{chosen['name']}» добавлено в корзину!")
+                            _notify(f"«{chosen['name']}» добавлено в корзину!")
                             st.rerun()
 
             with c_cart:
@@ -2269,7 +2342,8 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
                             r_l, r_r = st.columns([4, 1])
                             r_l.markdown(f"**{idx + 1}. {ci['name']}**{mod_str} — **{ci['price']} ₽**")
                             if r_r.button("✕", key=f"del_cart_{idx}"):
-                                st.session_state.cart.pop(idx)
+                                removed_item = st.session_state.cart.pop(idx)
+                                _notify(f"«{removed_item['name']}» удалено из корзины")
                                 st.rerun()
                         st.divider()
                         pickup_slot = st.selectbox(
@@ -2322,14 +2396,14 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
                                 0, {"Время": current_time, "Зачётка": stu["zachetka"], "Корпус": stu["building"], "Студент": stu["fio"], "Событие": f"{event_lbl} ({order_num})", "Баллы": f"+{score_add} Б"}
                             )
                             st.session_state.cart = []
-                            st.toast(f"Заказ {order_num} оформлен! Начислено +{score_add} Б («Пряник») и +{earned_pts} бонусов.")
+                            _notify(f"Заказ {order_num} оформлен! Начислено +{score_add} Б («Пряник») и +{earned_pts} бонусов.")
                             st.rerun()
 
                     if st.session_state.orders_history:
                         st.markdown("**Последние заказы:**")
                         _render_table(pd.DataFrame(st.session_state.orders_history[:5]))
 
-    with st_tab4:
+    elif active_tab == "schedule":
         with st.container(border=True):
             _render_pairs_schedule_block(current_time)
         with st.container(border=True):
@@ -2341,7 +2415,7 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
             st.subheader("📅 Правила разгрузки на следующую неделю (30 ноя – 4 дек 2026)")
             _render_table(build_next_week_rules_table(caf_df))
 
-    with st_tab_hm:
+    elif active_tab == "heatmaps":
         dark = _is_dark()
         hm_scale = ["#2B2624", "#5C4438", BRAND_TERRA, BRAND_PEACH] if dark else ["#F4EFE9", BRAND_PEACH, BRAND_TERRA, BRAND_DARK]
         svc_scale = ["#2B2624", "#6E4A3A", ACCENT_RED] if dark else ["#F4EFE9", BRAND_PEACH, ACCENT_RED]
@@ -2381,7 +2455,7 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
             )
             _render_static_chart(fig_svc, 260)
 
-    with st_tab5:
+    elif active_tab == "carrot_stick":
         with st.container(border=True):
             st.subheader("⚖️ Система мотивации «Кнут и пряник» — как получать и не терять баллы")
             if is_guest:
@@ -2392,7 +2466,7 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
             st.markdown("**Последние начисления и списания в системе:**")
             _render_table(pd.DataFrame(st.session_state.carrot_stick_log[:6]))
 
-    with st_tab6:
+    elif active_tab == "assistant":
         with st.container(border=True):
             st.subheader("🤖 Ассистент по меню, расписанию пар и баллам")
             q_cols = st.columns(4)
@@ -2436,15 +2510,16 @@ def render_admin_view(
     k3.metric("Ушло в кафе (аналоги)", f"{total_outflow} порц.", f"Переплата ~{avg_overpay} ₽/блюдо")
     k4.metric("Пик нагрузки 8 корпусов", f"{int(peak_slot_row['Всего (чел.)'])} чел.", f"Загрузка {int(round(peak_slot_row['Загрузка (%)']))}% · Лучшее окно: {best_slot_row['Временной слот']}")
 
-    tab_lag, tab_sub, tab_rules = st.tabs(
+    active_adm = _render_stateful_tabs(
         [
-            "⏱️ 1. Лаг и перелив",
-            "🔄 2. Замещение блюд",
-            "📋 3. Рекомендации и симулятор",
-        ]
+            ("lag", "⏱️ 1. Лаг и перелив"),
+            ("sub", "🔄 2. Замещение блюд"),
+            ("rules", "📋 3. Рекомендации и симулятор"),
+        ],
+        "active_admin_tab",
     )
 
-    with tab_lag:
+    if active_adm == "lag":
         with st.container(border=True):
             st.subheader("Потоки чеков: Столовая и соседние кафе (шаг 5 мин, пик после 3-й пары)")
             sdf = sp["series_df"]
@@ -2479,7 +2554,7 @@ def render_admin_view(
                 st.subheader("Разбивка лага по каждой точке")
                 _render_table(sp["per_cafe_df"])
 
-    with tab_sub:
+    elif active_adm == "sub":
         with st.container(border=True):
             st.subheader("Таблица соответствия блюд столовой и соседних кафе")
             _render_table(map_df.rename(columns={"cafeteria_dish": "Блюдо в столовой", "cafe_dish": "Аналог в соседних кафе"}))
@@ -2519,7 +2594,7 @@ def render_admin_view(
                     fig_pr.update_layout(barmode="group", title="Разница в цене: переплата студентов из-за очереди")
                     _render_static_chart(fig_pr, 310)
 
-    with tab_rules:
+    elif active_adm == "rules":
         with st.container(border=True):
             st.subheader("🧪 Тест алгоритма балансировки (проверка правил)")
             t1, t2, t3, t4, t5 = st.columns(5)
