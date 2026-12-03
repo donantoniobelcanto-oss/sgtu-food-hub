@@ -70,11 +70,17 @@ _CH_W, _DF_W = _has_width(st.plotly_chart), _has_width(st.dataframe)
 
 
 def show_chart(fig: go.Figure) -> None:
-    st.plotly_chart(fig, width="stretch", config=PLOT_CONFIG) if _CH_W else st.plotly_chart(fig, use_container_width=True, config=PLOT_CONFIG)
+    if _CH_W:
+        st.plotly_chart(fig, width="stretch", config=PLOT_CONFIG)
+    else:
+        st.plotly_chart(fig, use_container_width=True, config=PLOT_CONFIG)
 
 
 def show_df(df: pd.DataFrame) -> None:
-    st.dataframe(df, width="stretch", hide_index=True) if _DF_W else st.dataframe(df, use_container_width=True, hide_index=True)
+    if _DF_W:
+        st.dataframe(df, width="stretch", hide_index=True)
+    else:
+        st.dataframe(df, use_container_width=True, hide_index=True)
 
 
 # ==========================================
@@ -774,7 +780,10 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
     with c_log, st.container(border=True):
         st.subheader("🎁 Лояльность и история предзаказов")
         st.markdown("- **Предпик (08:30–12:55):** скидка **10–15%** + бонусы.\n- **Окно остатков (13:50–14:55):** скидка **25%** + контейнер с собой.\n- **Только поощрение:** перенос обеда из пика `13:00–13:40` экономит время и деньги.")
-        show_df(pd.DataFrame(st.session_state.preorders[:5])) if st.session_state.preorders else st.caption("Оформите предзаказ слева — запись появится здесь.")
+        if st.session_state.preorders:
+            show_df(pd.DataFrame(st.session_state.preorders[:5]))
+        else:
+            st.caption("Оформите предзаказ слева — запись появится здесь.")
 
 
 # ==========================================
@@ -794,7 +803,14 @@ def main() -> None:
         role = st.radio("Режим работы:", ["📊 Управляющий (Аналитика)", "🎓 Студент (Предзаказ)"], index=0)
         current_time = st.select_slider("Демо-время кампуса:", options=DEMO_TIMES, value="13:10")
         cm = str_to_min(current_time)
-        st.error("Столовая закрыта (работала до 15:00)") if cm >= CLOSE_MIN else (st.warning("Жёсткий пик: 13:00–13:40") if PEAK_START <= cm <= PEAK_END else (st.info("Окно спасения остатков (до 15:00)") if cm >= RESCUE_START else st.success("Предпик: кассы свободны")))
+        if cm >= CLOSE_MIN:
+            st.error("Столовая закрыта (работала до 15:00)")
+        elif PEAK_START <= cm <= PEAK_END:
+            st.warning("Жёсткий пик: 13:00–13:40")
+        elif cm >= RESCUE_START:
+            st.info("Окно спасения остатков (до 15:00)")
+        else:
+            st.success("Предпик: кассы свободны")
         st.divider()
         with st.expander("📂 Загрузить / заменить 4 CSV", expanded=False):
             f_caf = st.file_uploader("cafeteria_transactions.csv", type=["csv"])
@@ -809,7 +825,10 @@ def main() -> None:
     with st.sidebar:
         st.caption(f"Источник: **{src_label}**")
 
-    render_manager_view(caf_df, adj_df, map_df, prod_df) if role == "📊 Управляющий (Аналитика)" else render_student_view(caf_df, adj_df, current_time)
+    if role == "📊 Управляющий (Аналитика)":
+        render_manager_view(caf_df, adj_df, map_df, prod_df)
+    else:
+        render_student_view(caf_df, adj_df, current_time)
 
 
 if __name__ == "__main__":
