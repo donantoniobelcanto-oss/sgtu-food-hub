@@ -17,15 +17,17 @@ import streamlit as st
 def ensure_light_theme_config() -> None:
     cfg_dir = Path(".streamlit")
     cfg_file = cfg_dir / "config.toml"
+    if cfg_file.exists():
+        return
     try:
         cfg_dir.mkdir(parents=True, exist_ok=True)
         cfg_file.write_text(
             '[theme]\n'
             'base = "light"\n'
             'primaryColor = "#B87A56"\n'
-            'backgroundColor = "#F9F6F3"\n'
+            'backgroundColor = "#F9F5F1"\n'
             'secondaryBackgroundColor = "#FFFFFF"\n'
-            'textColor = "#4A4340"\n',
+            'textColor = "#3E322C"\n',
             encoding="utf-8",
         )
     except OSError:
@@ -50,21 +52,21 @@ FORECAST_DATES = [
     ("2026-12-04", 4, "Пт, 4 дек"),
 ]
 
-# Фирменная палитра: RGB(248, 203, 173) + RGB(124, 124, 124) + лёгкий второй цвет (шалфей)
-BRAND_PEACH = "#F8CBAD"       # RGB(248, 203, 173)
-BRAND_GREY = "#7C7C7C"        # RGB(124, 124, 124)
-BRAND_TERRA = "#B87A56"       # Тёплый акцент со слайда
-BRAND_DARK = "#5A4E4A"        # Графитово-коричневый заголовков со слайда
-BRAND_SAGE = "#5E8B7E"        # Лёгкий второй цвет (шалфей) — облегчает интерфейс
-BRAND_SAGE_SOFT = "#EAF3F0"   # Воздушный мятно-шалфейный фон для светлой темы
+# Строго кофейная палитра: крем-латте, капучино, мокко, эспрессо (без бирюзового)
+BRAND_PEACH = "#F8CBAD"       # Крем-латте — RGB(248, 203, 173)
+BRAND_GREY = "#7C7C7C"        # Кофейный графит — RGB(124, 124, 124)
+BRAND_TERRA = "#B87A56"       # Капучино / карамель
+BRAND_MOCHA = "#8C6D5A"       # Мокко (второй кофейный тон)
+BRAND_DARK = "#4A3B33"        # Тёмный эспрессо
+BRAND_CREAM = "#F3E9DF"       # Лёгкий молочно-кофейный фон для светлой темы
 
 # Алиасы для совместимости со всеми графиками
-SBER_GREEN = BRAND_SAGE
+SBER_GREEN = BRAND_TERRA
 SBER_DARK = BRAND_DARK
-ACCENT_BLUE = BRAND_SAGE
-ACCENT_PURPLE = "#7A8C99"
+ACCENT_BLUE = BRAND_MOCHA
+ACCENT_PURPLE = "#6F584B"
 ACCENT_ORANGE = BRAND_PEACH
-ACCENT_RED = "#C25949"
+ACCENT_RED = "#A84A32"        # Тёплая терракота-обжарка для пика
 
 STATIC_PLOT_CONFIG = {
     "staticPlot": False,
@@ -1173,13 +1175,13 @@ def _is_dark() -> bool:
 
 def _style_fig(fig: go.Figure, height: int = 350) -> go.Figure:
     dark = _is_dark()
-    txt_col = "#F5EFEA" if dark else "#3F3A37"
-    paper_bg = "#2A2624" if dark else "#FFFFFF"
-    plot_bg = "#23201E" if dark else "#FAF8F5"
-    grid_col = "rgba(245,239,234,0.14)" if dark else "rgba(74,67,64,0.12)"
-    zero_col = "rgba(245,239,234,0.28)" if dark else "rgba(74,67,64,0.25)"
-    hover_bg = "#332E2B" if dark else "#FFFFFF"
-    hover_border = "#6B6059" if dark else "#D5CAC0"
+    txt_col = "#F5ECE4" if dark else "#3E322C"
+    paper_bg = "#261F1C" if dark else "#FFFFFF"
+    plot_bg = "#1F1917" if dark else "#FAF6F2"
+    grid_col = "rgba(245,236,228,0.14)" if dark else "rgba(74,59,51,0.12)"
+    zero_col = "rgba(245,236,228,0.28)" if dark else "rgba(74,59,51,0.24)"
+    hover_bg = "#332925" if dark else "#FFFFFF"
+    hover_border = "#7C665A" if dark else "#D8C9BC"
     fig.update_layout(
         template="plotly_dark" if dark else "plotly_white",
         height=height,
@@ -1188,34 +1190,19 @@ def _style_fig(fig: go.Figure, height: int = 350) -> go.Figure:
         margin=dict(l=20, r=20, t=48, b=24),
         font=dict(family="Inter, sans-serif", color=txt_col, size=12),
         title=dict(font=dict(color=txt_col, size=14)),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, font=dict(color=txt_col), bgcolor="rgba(0,0,0,0)"),
-        coloraxis_colorbar=dict(
-            tickfont=dict(color=txt_col),
-            title=dict(font=dict(color=txt_col)),
-            outlinecolor=grid_col,
+        legend=dict(
+            orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1,
+            font=dict(color=txt_col), bgcolor="rgba(0,0,0,0)",
         ),
         dragmode=False,
         hovermode="closest",
         hoverlabel=dict(bgcolor=hover_bg, bordercolor=hover_border, font=dict(color=txt_col, size=12)),
         clickmode="none",
     )
-    fig.update_xaxes(
-        fixedrange=True,
-        gridcolor=grid_col,
-        linecolor=grid_col,
-        zerolinecolor=zero_col,
-        tickfont=dict(color=txt_col),
-        title_font=dict(color=txt_col),
-    )
-    fig.update_yaxes(
-        fixedrange=True,
-        gridcolor=grid_col,
-        linecolor=grid_col,
-        zerolinecolor=zero_col,
-        tickfont=dict(color=txt_col),
-        title_font=dict(color=txt_col),
-    )
-    fig.update_annotations(font=dict(color=txt_col, size=11))
+    fig.update_xaxes(fixedrange=True, gridcolor=grid_col, linecolor=grid_col, zerolinecolor=zero_col, tickfont=dict(color=txt_col), title_font=dict(color=txt_col))
+    fig.update_yaxes(fixedrange=True, gridcolor=grid_col, linecolor=grid_col, zerolinecolor=zero_col, tickfont=dict(color=txt_col), title_font=dict(color=txt_col))
+    if fig.layout.annotations:
+        fig.update_annotations(font=dict(color=txt_col, size=11))
     for tr in fig.data:
         if tr.type == "bar":
             tr.update(textfont=dict(color=txt_col))
@@ -1226,13 +1213,16 @@ def _style_fig(fig: go.Figure, height: int = 350) -> go.Figure:
 
 def _render_static_chart(fig: go.Figure, height: int = 350) -> None:
     styled = _style_fig(fig, height)
-    try:
-        st.plotly_chart(styled, width="stretch", config=STATIC_PLOT_CONFIG, theme=None)
-    except TypeError:
+    for kwargs in (
+        {"width": "stretch", "config": STATIC_PLOT_CONFIG, "theme": None},
+        {"use_container_width": True, "config": STATIC_PLOT_CONFIG, "theme": None},
+        {"use_container_width": True, "config": STATIC_PLOT_CONFIG},
+    ):
         try:
-            st.plotly_chart(styled, use_container_width=True, config=STATIC_PLOT_CONFIG, theme=None)
-        except TypeError:
-            st.plotly_chart(styled, use_container_width=True, config=STATIC_PLOT_CONFIG)
+            st.plotly_chart(styled, **kwargs)
+            return
+        except Exception:
+            continue
 
 
 def _render_table(df: pd.DataFrame) -> None:
@@ -1320,40 +1310,45 @@ def _render_theme_toggle_corner() -> None:
 def _apply_theme_css() -> None:
     dark = _is_dark()
     if dark:
-        app_bg, side_bg, card_bg = "#1D1B1A", "#252220", "#2A2624"
-        input_bg, border_c = "#332E2B", "#4F4843"
-        text_c, muted_c = "#F5EFEA", "#C4BBB4"
-        tab_bg, tab_txt = "#2A2624", "#C4BBB4"
-        drop_bg = "#252220"
-        btn_sec_bg, btn_sec_txt = "#36312E", "#F5EFEA"
-        alert_bg, alert_border = "#28322F", BRAND_SAGE
-        delta_bg, delta_txt = "#253631", "#A3D5C5"
+        scheme = "dark"
+        app_bg, side_bg, card_bg = "#1A1513", "#221C19", "#28211E"
+        input_bg, border_c = "#332A26", "#54453E"
+        text_c, muted_c = "#F5ECE4", "#C8B8AC"
+        tab_bg, tab_txt = "#28211E", "#C8B8AC"
+        btn_sec_bg, btn_sec_txt = "#362C27", "#F5ECE4"
+        alert_bg, alert_border = "#302621", BRAND_TERRA
+        delta_bg, delta_txt = "#3D3029", BRAND_PEACH
         tab_active = BRAND_PEACH
-        tag_bg = "#2D423C"
-        radio_bg = "#332E2B"
-        plot_bg_css = "#2A2624"
+        tag_bg = "#463730"
     else:
-        app_bg, side_bg, card_bg = "#F8F6F3", "#FFFFFF", "#FFFFFF"
-        input_bg, border_c = "#FFFFFF", "#E4DDD6"
-        text_c, muted_c = "#3F3A37", "#736C67"
-        tab_bg, tab_txt = "#FAF8F6", "#6D6763"
-        drop_bg = "#F5F9F7"
-        btn_sec_bg, btn_sec_txt = "#FFFFFF", "#3F3A37"
-        alert_bg, alert_border = BRAND_SAGE_SOFT, "#B7D3C9"
-        delta_bg, delta_txt = BRAND_SAGE_SOFT, "#37695B"
-        tab_active = BRAND_SAGE
-        tag_bg = BRAND_SAGE_SOFT
-        radio_bg = "#FFFFFF"
-        plot_bg_css = "#FFFFFF"
+        scheme = "light"
+        app_bg, side_bg, card_bg = "#F9F5F1", "#FFFFFF", "#FFFFFF"
+        input_bg, border_c = "#FFFFFF", "#E3D6CB"
+        text_c, muted_c = "#3E322C", "#78685E"
+        tab_bg, tab_txt = "#FBF8F5", "#78685E"
+        btn_sec_bg, btn_sec_txt = "#FFFFFF", "#3E322C"
+        alert_bg, alert_border = BRAND_CREAM, "#DFC8B6"
+        delta_bg, delta_txt = BRAND_CREAM, "#7D4E33"
+        tab_active = BRAND_TERRA
+        tag_bg = BRAND_CREAM
 
     st.markdown(
         f"""
         <style>
-        .stApp, [data-testid="stHeader"], [data-testid="stToolbar"] {{
+        :root, .stApp {{
+            color-scheme: {scheme} !important;
+            --primary-color: {BRAND_TERRA} !important;
+            --background-color: {app_bg} !important;
+            --secondary-background-color: {card_bg} !important;
+            --text-color: {text_c} !important;
+        }}
+        .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"],
+        [data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stBottom"] {{
             background-color: {app_bg} !important;
             color: {text_c} !important;
         }}
-        [data-testid="stSidebar"], [data-testid="stSidebar"] > div {{
+        [data-testid="stSidebar"], [data-testid="stSidebar"] > div,
+        [data-testid="stSidebarContent"] {{
             background-color: {side_bg} !important;
             border-right: 1px solid {border_c};
         }}
@@ -1367,156 +1362,103 @@ def _apply_theme_css() -> None:
         [data-testid="stCaptionContainer"],
         [data-testid="stWidgetLabel"] p,
         [data-testid="stWidgetLabel"] label,
-        .stRadio label p,
-        .stSelectSlider label p,
-        .stSlider label p {{ color: {text_c} !important; }}
+        .stRadio label p, .stSelectSlider label p, .stSlider label p {{
+            color: {text_c} !important;
+        }}
 
-        /* Уведомления: чистая одинарная рамка и мягкий второй цвет */
+        /* Уведомления — тёплый кофе, без двойных рамок */
         [data-testid="stAlert"] {{
             background-color: {alert_bg} !important;
             border: 1px solid {alert_border} !important;
-            border-left: 4px solid {BRAND_SAGE} !important;
-            color: {text_c} !important;
+            border-left: 4px solid {BRAND_TERRA} !important;
             border-radius: 12px !important;
+            color: {text_c} !important;
         }}
         [data-testid="stAlert"] > div {{
-            background-color: transparent !important;
+            background: transparent !important;
             border: none !important;
             box-shadow: none !important;
-            color: {text_c} !important;
         }}
-        [data-testid="stAlert"] p,
-        [data-testid="stAlert"] span,
+        [data-testid="stAlert"] p, [data-testid="stAlert"] span,
         [data-testid="stAlert"] strong {{ color: {text_c} !important; }}
 
-        /* Инпуты, текстовые поля, поиск, селекты и мультиселекты — ПОЛНОЕ устранение белого в тёмной теме */
-        .stTextInput > div,
-        .stTextInput > div > div,
-        .stTextInput div[data-baseweb="input"],
-        .stTextInput div[data-baseweb="base-input"],
-        div[data-baseweb="input"],
-        div[data-baseweb="base-input"],
-        .stTextInput input,
-        div[data-baseweb="input"] input,
-        div[data-baseweb="base-input"] input,
-        .stSelectbox div[data-baseweb="select"] > div,
-        .stMultiSelect div[data-baseweb="select"] > div,
-        div[data-baseweb="select"] > div,
-        div[data-baseweb="select"] > div > div {{
+        /* Поля поиска, селекты и мультиселекты — 0% белого в тёмной теме */
+        [data-testid="stTextInputRootElement"],
+        [data-testid="stTextInputRootElement"] > div,
+        [data-testid="stTextInputRootElement"] input,
+        [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+        [data-testid="stSelectbox"] [data-baseweb="select"] > div > div,
+        [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
+        [data-testid="stMultiSelect"] [data-baseweb="select"] > div > div,
+        div[data-baseweb="input"], div[data-baseweb="base-input"],
+        div[data-baseweb="input"] input, div[data-baseweb="base-input"] input {{
             background-color: {input_bg} !important;
             border-color: {border_c} !important;
             color: {text_c} !important;
             -webkit-text-fill-color: {text_c} !important;
         }}
-        .stTextInput input::placeholder,
-        div[data-baseweb="input"] input::placeholder,
-        .stMultiSelect input::placeholder,
-        div[data-baseweb="select"] input::placeholder {{
+        input::placeholder {{
             color: {muted_c} !important;
             -webkit-text-fill-color: {muted_c} !important;
             opacity: 1 !important;
         }}
-        .stSelectbox div[data-baseweb="select"] span,
-        .stSelectbox div[data-baseweb="select"] div,
-        .stMultiSelect div[data-baseweb="select"] span,
-        .stMultiSelect div[data-baseweb="select"] div,
-        div[data-baseweb="select"] input {{
+        [data-baseweb="select"] span, [data-baseweb="select"] div,
+        [data-baseweb="select"] input {{
             color: {text_c} !important;
             -webkit-text-fill-color: {text_c} !important;
         }}
-        div[data-baseweb="select"] svg,
-        div[data-baseweb="input"] svg {{
+        [data-baseweb="select"] svg, [data-baseweb="input"] svg {{
             fill: {text_c} !important;
             color: {text_c} !important;
         }}
-
-        /* Теги выбранных пунктов в мультиселекте */
         [data-baseweb="tag"] {{
             background-color: {tag_bg} !important;
-            border: 1px solid {BRAND_SAGE} !important;
+            border: 1px solid {BRAND_TERRA} !important;
             color: {text_c} !important;
         }}
-        [data-baseweb="tag"] span,
-        [data-baseweb="tag"] svg {{
+        [data-baseweb="tag"] span, [data-baseweb="tag"] svg {{
             color: {text_c} !important;
             fill: {text_c} !important;
         }}
 
-        /* Выпадающие списки и поповеры */
-        [data-baseweb="popover"],
-        [data-baseweb="popover"] > div,
-        [data-testid="stPopoverBody"],
-        [data-baseweb="menu"],
-        ul[role="listbox"],
-        ul[role="listbox"] > div {{
+        /* Выпадающие меню, поповеры и expander */
+        [data-baseweb="popover"], [data-baseweb="popover"] > div,
+        [data-testid="stPopoverBody"], [data-baseweb="menu"],
+        ul[role="listbox"], ul[role="listbox"] li, li[role="option"] {{
             background-color: {card_bg} !important;
             border-color: {border_c} !important;
             color: {text_c} !important;
         }}
-        ul[role="listbox"] li,
-        li[role="option"] {{
-            background-color: {card_bg} !important;
-            color: {text_c} !important;
-        }}
-        ul[role="listbox"] li:hover,
-        li[role="option"]:hover,
+        ul[role="listbox"] li:hover, li[role="option"]:hover,
         li[role="option"][aria-selected="true"] {{
             background-color: {input_bg} !important;
-            color: {text_c} !important;
         }}
-
-        /* Кнопка st.popover («Оценить 1–5») */
-        [data-testid="stPopover"] > button,
-        [data-testid="stPopoverButton"],
-        button[data-testid="stPopoverButton"] {{
+        [data-testid="stPopover"] > button, [data-testid="stPopoverButton"] {{
             background-color: {btn_sec_bg} !important;
             color: {btn_sec_txt} !important;
             border: 1px solid {border_c} !important;
             border-radius: 10px !important;
         }}
-        [data-testid="stPopover"] > button p,
-        [data-testid="stPopoverButton"] p,
-        [data-testid="stPopoverButton"] span {{
-            background: transparent !important;
+        [data-testid="stPopover"] > button *, [data-testid="stPopoverButton"] * {{
             color: {btn_sec_txt} !important;
-            -webkit-text-fill-color: {btn_sec_txt} !important;
-        }}
-        [data-testid="stPopover"] > button svg,
-        [data-testid="stPopoverButton"] svg {{
             fill: {btn_sec_txt} !important;
-            color: {btn_sec_txt} !important;
         }}
-        [data-testid="stPopover"] > button:hover,
-        [data-testid="stPopoverButton"]:hover {{
-            border-color: {BRAND_SAGE} !important;
-        }}
-
-        /* Expander (в т.ч. в сайдбаре) и загрузчик файлов — без белой шапки */
-        [data-testid="stExpander"],
-        [data-testid="stExpander"] details,
+        [data-testid="stExpander"], [data-testid="stExpander"] details,
         [data-testid="stExpander"] details > summary,
         [data-testid="stExpander"] details > div,
         [data-testid="stExpanderDetails"] {{
             background-color: {card_bg} !important;
-            color: {text_c} !important;
             border-color: {border_c} !important;
+            color: {text_c} !important;
             border-radius: 12px !important;
         }}
-        [data-testid="stExpander"] details > summary:hover {{
-            background-color: {input_bg} !important;
-        }}
-        [data-testid="stExpander"] summary,
-        [data-testid="stExpander"] summary p,
-        [data-testid="stExpander"] summary span {{
+        [data-testid="stExpander"] summary *, [data-testid="stExpander"] summary svg {{
             color: {text_c} !important;
-        }}
-        [data-testid="stExpander"] summary svg {{
             fill: {text_c} !important;
-            color: {text_c} !important;
         }}
         [data-testid="stFileUploaderDropzone"] {{
-            background-color: {drop_bg} !important;
-            border: 1px dashed {BRAND_SAGE} !important;
+            background-color: {input_bg} !important;
+            border: 1px dashed {BRAND_TERRA} !important;
             color: {text_c} !important;
         }}
         [data-testid="stFileUploaderDropzone"] span,
@@ -1527,92 +1469,77 @@ def _apply_theme_css() -> None:
             border: 1px solid {border_c} !important;
         }}
 
-        /* Радио-кружки в сайдбаре и формах */
-        [data-baseweb="radio"] > div:first-child {{
-            background-color: {radio_bg} !important;
-            border-color: {BRAND_GREY} !important;
-        }}
-
-        /* Контейнер Plotly */
-        [data-testid="stPlotlyChart"],
-        .js-plotly-plot .plotly .main-svg {{
-            background-color: {plot_bg_css} !important;
-            border-radius: 12px !important;
-        }}
-
-        /* Метрики и дельты с лёгким вторым цветом (шалфей) */
-        [data-testid="stMetric"], [data-testid="stMetric"] * {{
-            pointer-events: none !important;
-            user-select: none !important;
-            -webkit-user-select: none !important;
-            cursor: default !important;
-        }}
+        /* Метрики (KPI) — гарантированно видны и контрастны в обеих темах */
         [data-testid="stMetric"] {{
+            display: block !important;
+            visibility: visible !important;
             background-color: {card_bg} !important;
-            border: 1px solid {border_c};
-            border-top: 3px solid {BRAND_SAGE};
-            border-radius: 14px;
-            padding: 14px 18px;
-            box-shadow: 0 2px 8px rgba(30, 28, 27, 0.05);
+            border: 1px solid {border_c} !important;
+            border-top: 3px solid {BRAND_TERRA} !important;
+            border-radius: 14px !important;
+            padding: 14px 18px !important;
         }}
-        [data-testid="stMetricLabel"] p {{ color: {muted_c} !important; }}
-        [data-testid="stMetricValue"] div {{ color: {text_c} !important; font-size: 1.4rem !important; }}
+        [data-testid="stMetricLabel"] p, [data-testid="stMetricLabel"] div {{
+            color: {muted_c} !important;
+        }}
+        [data-testid="stMetricValue"] div {{
+            color: {text_c} !important;
+            font-size: 1.4rem !important;
+            font-weight: 700 !important;
+        }}
         [data-testid="stMetricDelta"] {{
             background-color: {delta_bg} !important;
             color: {delta_txt} !important;
             border-radius: 999px !important;
             padding: 2px 8px !important;
         }}
-        [data-testid="stMetricDelta"] div,
-        [data-testid="stMetricDelta"] svg {{ color: {delta_txt} !important; fill: {delta_txt} !important; }}
+        [data-testid="stMetricDelta"] div, [data-testid="stMetricDelta"] svg {{
+            color: {delta_txt} !important;
+            fill: {delta_txt} !important;
+        }}
 
+        /* Контейнеры, графики, кнопки и вкладки */
         .modebar-container, [data-testid="stElementToolbar"] {{ display: none !important; }}
         [data-testid="stVerticalBlockBorderWrapper"] {{
             background-color: {card_bg} !important;
-            border-radius: 16px !important;
             border: 1px solid {border_c} !important;
-            box-shadow: 0 2px 10px rgba(30, 28, 27, 0.04);
+            border-radius: 16px !important;
         }}
-
-        /* Кнопки без двойных рамок */
-        .stButton > button[kind="primary"],
-        [data-testid="stDownloadButton"] > button[kind="primary"] {{
+        [data-testid="stPlotlyChart"], .js-plotly-plot .plotly .main-svg {{
+            background-color: {card_bg} !important;
+            border-radius: 12px !important;
+        }}
+        [data-baseweb="radio"] > div:first-child {{
+            background-color: {input_bg} !important;
+            border-color: {BRAND_MOCHA} !important;
+        }}
+        .stButton > button[kind="primary"], [data-testid="stDownloadButton"] > button[kind="primary"] {{
             background-color: {BRAND_PEACH} !important;
             border: 1px solid {BRAND_TERRA} !important;
             border-radius: 10px !important;
-            color: #3D3532 !important;
+            color: #3A2C25 !important;
             font-weight: 700 !important;
         }}
-        .stButton > button[kind="primary"] p,
-        [data-testid="stDownloadButton"] > button[kind="primary"] p {{
+        .stButton > button[kind="primary"] p, [data-testid="stDownloadButton"] > button[kind="primary"] p {{
             background: transparent !important;
             border: none !important;
-            color: #3D3532 !important;
+            color: #3A2C25 !important;
             font-weight: 700 !important;
         }}
-        .stButton > button[kind="primary"]:hover,
-        [data-testid="stDownloadButton"] > button[kind="primary"]:hover {{
+        .stButton > button[kind="primary"]:hover, [data-testid="stDownloadButton"] > button[kind="primary"]:hover {{
             background-color: #EBB795 !important;
         }}
-
-        .stButton > button[kind="secondary"],
-        [data-testid="stDownloadButton"] > button[kind="secondary"] {{
+        .stButton > button[kind="secondary"], [data-testid="stDownloadButton"] > button[kind="secondary"] {{
             background-color: {btn_sec_bg} !important;
             color: {btn_sec_txt} !important;
             border: 1px solid {border_c} !important;
             border-radius: 10px !important;
         }}
-        .stButton > button[kind="secondary"] p,
-        [data-testid="stDownloadButton"] > button[kind="secondary"] p {{
+        .stButton > button[kind="secondary"] p, [data-testid="stDownloadButton"] > button[kind="secondary"] p {{
             background: transparent !important;
             border: none !important;
             color: {btn_sec_txt} !important;
         }}
-        .stButton > button[kind="secondary"]:hover,
-        [data-testid="stDownloadButton"] > button[kind="secondary"]:hover {{
-            border-color: {BRAND_SAGE} !important;
-        }}
-
         .stTabs [data-baseweb="tab-list"] {{ gap: 6px; flex-wrap: wrap; }}
         .stTabs [data-baseweb="tab"] {{
             background-color: {tab_bg} !important;
@@ -1717,7 +1644,7 @@ def _render_campus_buildings_charts(slots_df: pd.DataFrame, bld_df: pd.DataFrame
     """Две диаграммы: нагрузка по слотам (до 19:30, пик после 3-й пары) и вклад 8 корпусов."""
     c1, c2 = st.columns(2)
     with c1:
-        colors = [ACCENT_RED if "ПИК" in s else (BRAND_SAGE if p <= 30 else BRAND_PEACH) for s, p in zip(slots_df["Этап учебного дня"], slots_df["Загрузка (%)"])]
+        colors = [ACCENT_RED if "ПИК" in s else (BRAND_MOCHA if p <= 30 else BRAND_PEACH) for s, p in zip(slots_df["Этап учебного дня"], slots_df["Загрузка (%)"])]
         fig_s = go.Figure(
             go.Bar(
                 x=slots_df["Временной слот"],
@@ -1871,22 +1798,22 @@ def _render_dish_card(item: dict, stu: dict, key_prefix: str, is_guest: bool = F
 
     diet_badges = []
     if item["halal"]:
-        b_bg, b_fg = ("#20382E", "#86EFAC") if dark else ("#ECFDF5", "#166534")
+        b_bg, b_fg = ("#3A2F28", "#F2D3B8") if dark else ("#F5ECE4", "#6B4C38")
         diet_badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 7px;border-radius:6px;font-size:11px;font-weight:600;">☪ Халяль</span>')
     if item["spicy"]:
         b_bg, b_fg = ("#47301E", "#FDBA74") if dark else ("#FFEDD5", "#C2410C")
         diet_badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 7px;border-radius:6px;font-size:11px;font-weight:600;">🌶 Острое</span>')
     if item["diabetic"]:
-        b_bg, b_fg = ("#1E2F44", "#93C5FD") if dark else ("#EFF6FF", "#1E40AF")
+        b_bg, b_fg = ("#382D27", "#E6C7AE") if dark else ("#F3E9DF", "#6A4E3D")
         diet_badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 7px;border-radius:6px;font-size:11px;font-weight:600;">💙 Для диабетиков</span>')
     if item["sport"]:
-        b_bg, b_fg = ("#322544", "#D8B4FE") if dark else ("#F5F3FF", "#6B21A8")
+        b_bg, b_fg = ("#3E312A", "#F8CBAD") if dark else ("#EFE3D6", "#5E4333")
         diet_badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 7px;border-radius:6px;font-size:11px;font-weight:600;">💪 Для спортсменов</span>')
     if item["allergens"]:
         b_bg, b_fg = ("#472424", "#FCA5A5") if dark else ("#FEE2E2", "#B91C1C")
         diet_badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;">⚠ Аллергены: {", ".join(item["allergens"])}</span>')
     else:
-        b_bg, b_fg = ("#20382E", "#6EE7B7") if dark else ("#ECFDF5", "#047857")
+        b_bg, b_fg = ("#362B25", "#E8CBB2") if dark else ("#F3EAE1", "#5C4435")
         diet_badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 7px;border-radius:6px;font-size:11px;font-weight:600;">✓ Без частых аллергенов</span>')
 
     if item["disc_pct"] > 0 and not out_of_stock and not is_guest:
@@ -2006,7 +1933,7 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
     card_col, kpi_col = st.columns([1.25, 2])
     with card_col:
         if is_guest:
-            card_grad = "linear-gradient(135deg, #474340 0%, #5E8B7E 100%)"
+            card_grad = "linear-gradient(135deg, #3A302B 0%, #6B564A 100%)"
             st.markdown(
                 f"""
                 <div style="
@@ -2035,9 +1962,9 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
             )
         else:
             card_grad = (
-                "linear-gradient(135deg, #8F3A2B 0%, #B84A39 100%)"
+                "linear-gradient(135deg, #7D3324 0%, #A84A32 100%)"
                 if tier_info["status_short"] == "Риск"
-                else "linear-gradient(135deg, #4E6E64 0%, #6D6865 55%, #B87A56 100%)"
+                else "linear-gradient(135deg, #3E2F28 0%, #6F5243 52%, #B87A56 100%)"
             )
             st.markdown(
                 f"""
@@ -2491,11 +2418,15 @@ def render_admin_view(
     day_slots = slots_df.iloc[:6]
     best_slot_row = day_slots.loc[day_slots["Всего (чел.)"].idxmin()]
 
+    sub_kpi = compute_substitution_analysis(caf_df, adj_df, map_df)
+    total_outflow = int(sub_kpi["Ушло в кафе (аналог)"].sum()) if not sub_kpi.empty else 0
+    avg_overpay = int(round(sub_kpi["Переплата студента (₽)"].mean())) if not sub_kpi.empty else 0
+
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Контингент 8 корпусов", "~15 000 чел.", f"Пик: {int(peak_slot_row['Всего (чел.)'])} чел. ({int(round(peak_slot_row['Загрузка (%)']))}%)")
-    k2.metric("Пик после 3-й пары", f"{peak_slot_row['Временной слот']}", f"Ожидание ~{peak_slot_row['Ожидание (мин)']} мин")
-    k3.metric("Лучшее дневное окно", f"{best_slot_row['Временной слот']}", f"Загрузка {int(round(best_slot_row['Загрузка (%)']))}% (после 16:50 <12%)")
-    k4.metric("Лаг перелива в кафе", f"+{sp['best_lag_all']} мин", f"Корреляция r = {sp['best_r_all']:.3f}")
+    k1.metric("Очередь в пик (13:00–13:40)", f"~{sp['max_wait_val']:.1f} мин", f"Пик чеков: {sp['peak_stol_str']}")
+    k2.metric("Лаг перелива в кафе", f"+{sp['best_lag_all']} мин", f"Корреляция r = {sp['best_r_all']:.3f}")
+    k3.metric("Ушло в кафе (аналоги)", f"{total_outflow} порц.", f"Переплата ~{avg_overpay} ₽/блюдо")
+    k4.metric("Пик нагрузки 8 корпусов", f"{int(peak_slot_row['Всего (чел.)'])} чел.", f"Загрузка {int(round(peak_slot_row['Загрузка (%)']))}% · Лучшее окно: {best_slot_row['Временной слот']}")
 
     tab_lag, tab_sub, tab_rules = st.tabs(
         [
@@ -2511,12 +2442,13 @@ def render_admin_view(
             sdf = sp["series_df"]
             fig_lag = go.Figure()
             stol_line_c = BRAND_PEACH if _is_dark() else BRAND_TERRA
+            cafe_line_c = "#C9A58C" if _is_dark() else BRAND_MOCHA
             fig_lag.add_trace(go.Scatter(x=sdf["minute"], y=sdf["Столовая"], name="Столовая", line=dict(color=stol_line_c, width=3.5)))
-            colors = ["#7BC0AA" if _is_dark() else BRAND_SAGE, "#A8B8C8" if _is_dark() else BRAND_GREY, ACCENT_PURPLE]
+            colors = [cafe_line_c, "#9E8B80" if _is_dark() else BRAND_GREY, BRAND_DARK]
             for idx, loc in enumerate(sp["cafe_locs"]):
                 fig_lag.add_trace(go.Scatter(x=sdf["minute"], y=sdf[loc], name=loc, line=dict(color=colors[idx % len(colors)], width=2.5)))
             fig_lag.add_vline(x=sp["peak_stol_min"], line_dash="dash", line_color=stol_line_c, annotation_text=f"Пик Столовой: {sp['peak_stol_str']}")
-            fig_lag.add_vline(x=sp["peak_cafes_min"], line_dash="dash", line_color="#7BC0AA" if _is_dark() else BRAND_SAGE, annotation_text=f"Пик кафе: {sp['peak_cafes_str']}", annotation_position="bottom right")
+            fig_lag.add_vline(x=sp["peak_cafes_min"], line_dash="dash", line_color=cafe_line_c, annotation_text=f"Пик кафе: {sp['peak_cafes_str']}", annotation_position="bottom right")
             _apply_time_xaxis(fig_lag)
             fig_lag.update_yaxes(title="Среднее чеков / 5 мин")
             _render_static_chart(fig_lag, 340)
@@ -2575,7 +2507,7 @@ def render_admin_view(
                 with c2:
                     fig_pr = go.Figure()
                     fig_pr.add_trace(go.Bar(name="Столовая (₽)", x=sub_df["Блюдо столовой"], y=sub_df["Цена столовая (₽)"], marker_color=BRAND_PEACH, marker_line_color=BRAND_TERRA, marker_line_width=1))
-                    fig_pr.add_trace(go.Bar(name="Аналог в кафе (₽)", x=sub_df["Блюдо столовой"], y=sub_df["Цена кафе (₽)"], marker_color=BRAND_SAGE))
+                    fig_pr.add_trace(go.Bar(name="Аналог в кафе (₽)", x=sub_df["Блюдо столовой"], y=sub_df["Цена кафе (₽)"], marker_color=BRAND_MOCHA))
                     fig_pr.update_layout(barmode="group", title="Разница в цене: переплата студентов из-за очереди")
                     _render_static_chart(fig_pr, 310)
 
