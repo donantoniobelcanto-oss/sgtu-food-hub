@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+import html
 from io import BytesIO
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -49,19 +50,21 @@ FORECAST_DATES = [
     ("2026-12-04", 4, "Пт, 4 дек"),
 ]
 
-# Фирменная палитра: RGB(248, 203, 173) + RGB(124, 124, 124) + цвета слайда
+# Фирменная палитра: RGB(248, 203, 173) + RGB(124, 124, 124) + лёгкий второй цвет (шалфей)
 BRAND_PEACH = "#F8CBAD"       # RGB(248, 203, 173)
 BRAND_GREY = "#7C7C7C"        # RGB(124, 124, 124)
 BRAND_TERRA = "#B87A56"       # Тёплый акцент со слайда
 BRAND_DARK = "#5A4E4A"        # Графитово-коричневый заголовков со слайда
+BRAND_SAGE = "#5E8B7E"        # Лёгкий второй цвет (шалфей) — облегчает интерфейс
+BRAND_SAGE_SOFT = "#EAF3F0"   # Воздушный мятно-шалфейный фон для светлой темы
 
 # Алиасы для совместимости со всеми графиками
-SBER_GREEN = BRAND_TERRA
+SBER_GREEN = BRAND_SAGE
 SBER_DARK = BRAND_DARK
-ACCENT_BLUE = BRAND_GREY
-ACCENT_PURPLE = "#8E6F5E"
+ACCENT_BLUE = BRAND_SAGE
+ACCENT_PURPLE = "#7A8C99"
 ACCENT_ORANGE = BRAND_PEACH
-ACCENT_RED = "#B84A39"
+ACCENT_RED = "#C25949"
 
 STATIC_PLOT_CONFIG = {
     "staticPlot": False,
@@ -1077,7 +1080,7 @@ def answer_menu_assistant(
 ) -> str:
     q = question.lower().strip()
     if not q:
-        return "Задайте вопрос о блюдах, составе, аллергенах, БЖУ, ценах, расписании пар или баллах «Кнут и пряник»."
+        return "Задайте вопрос о блюдах, составе, аллергенах, калорийности, ценах, расписании пар или баллах «Кнут и пряник»."
 
     in_stock = [m for m in menu_items if m["stock"] > 0]
 
@@ -1146,7 +1149,7 @@ def answer_menu_assistant(
         st_txt = f"В наличии {m['stock']} шт." if m["stock"] > 0 else "Сейчас нет в наличии"
         return (
             f"**{m['name']}** ({m['location']}) — **{m['final_price']} ₽** ({st_txt}). "
-            f"КБЖУ: **{m['kcal']} ккал** (Б {m['protein']}г / Ж {m['fat']}г / У {m['carbs']}г). "
+            f"Калорийность: **{m['kcal']} ккал**. "
             f"Состав: {', '.join(m['ingredients'])}. Аллергены: **{al}**. Время: ~**{m['total_min']} мин**."
         )
 
@@ -1157,7 +1160,7 @@ def answer_menu_assistant(
     title = f"Подборка ({', '.join(notes)})" if notes else "Рекомендуемые блюда в наличии"
     lines = [f"**{title}:**"]
     for m in top:
-        lines.append(f"- **{m['name']}** ({m['location']}) — **{m['final_price']} ₽**, {m['kcal']} ккал (Б:{m['protein']} Ж:{m['fat']} У:{m['carbs']}), ~{m['total_min']} мин")
+        lines.append(f"- **{m['name']}** ({m['location']}) — **{m['final_price']} ₽**, {m['kcal']} ккал, ~{m['total_min']} мин")
     return "\n".join(lines)
 
 
@@ -1200,10 +1203,43 @@ def _render_static_chart(fig: go.Figure, height: int = 350) -> None:
 
 
 def _render_table(df: pd.DataFrame) -> None:
-    try:
-        st.dataframe(df, width="stretch", hide_index=True)
-    except TypeError:
-        st.dataframe(df, use_container_width=True, hide_index=True)
+    """Стилизованная HTML-таблица: приглушённый тёмный тон для комфортного чтения в обеих темах."""
+    if df is None or df.empty:
+        st.caption("Нет данных для отображения.")
+        return
+    dark = _is_dark()
+    if dark:
+        wrap_bg, hdr_bg, hdr_txt = "#221F1D", "#36302C", "#F8CBAD"
+        row_even, row_odd, row_hover = "#262321", "#2E2A27", "#383330"
+        cell_txt, brd = "#EFEAE5", "#433C38"
+    else:
+        wrap_bg, hdr_bg, hdr_txt = "#ECE6DF", "#5A514C", "#FAF7F4"
+        row_even, row_odd, row_hover = "#F2ECE6", "#E8E0D7", "#E3D6C9"
+        cell_txt, brd = "#352F2C", "#D5CAC0"
+
+    ths = "".join(f"<th>{html.escape(str(c))}</th>" for c in df.columns)
+    trs = []
+    for r_idx, row in enumerate(df.itertuples(index=False, name=None)):
+        bg = row_even if r_idx % 2 == 0 else row_odd
+        tds = "".join(f"<td>{html.escape('—' if pd.isna(v) else str(v))}</td>" for v in row)
+        trs.append(f'<tr style="background:{bg};">{tds}</tr>')
+
+    tbl_html = f"""
+    <div class="sgtu-tbl-wrap" style="background:{wrap_bg};border:1px solid {brd};border-radius:12px;overflow-x:auto;margin:6px 0 10px 0;">
+      <table class="sgtu-tbl" style="width:100%;border-collapse:collapse;font-size:13.5px;color:{cell_txt};">
+        <thead>
+          <tr style="background:{hdr_bg};color:{hdr_txt};">{ths}</tr>
+        </thead>
+        <tbody>{''.join(trs)}</tbody>
+      </table>
+    </div>
+    <style>
+      .sgtu-tbl th {{ padding:10px 12px; text-align:left; font-weight:700; border-bottom:2px solid {BRAND_TERRA}; white-space:nowrap; }}
+      .sgtu-tbl td {{ padding:8px 12px; border-bottom:1px solid {brd}; vertical-align:top; line-height:1.4; }}
+      .sgtu-tbl tbody tr:hover {{ background:{row_hover} !important; }}
+    </style>
+    """
+    st.markdown(tbl_html, unsafe_allow_html=True)
 
 
 def _apply_time_xaxis(fig: go.Figure, title: str = "Время суток") -> None:
@@ -1251,25 +1287,25 @@ def _render_theme_toggle_corner() -> None:
 def _apply_theme_css() -> None:
     dark = _is_dark()
     if dark:
-        app_bg, side_bg, card_bg = "#1E1C1B", "#262321", "#2B2725"
-        input_bg, border_c = "#35302D", "#524A45"
-        text_c, muted_c = "#F5EFEA", "#C7BEB7"
-        tab_bg, tab_txt = "#2B2725", "#C7BEB7"
-        drop_bg = "#262321"
-        btn_sec_bg, btn_sec_txt = "#383330", "#F5EFEA"
-        alert_bg, alert_border = "#35302D", "#B87A56"
-        delta_bg, delta_txt = "#3D3733", "#F8CBAD"
-        tab_active = "#F8CBAD"
+        app_bg, side_bg, card_bg = "#1D1B1A", "#252220", "#2A2624"
+        input_bg, border_c = "#332E2B", "#4B443F"
+        text_c, muted_c = "#F5EFEA", "#C4BBB4"
+        tab_bg, tab_txt = "#2A2624", "#C4BBB4"
+        drop_bg = "#252220"
+        btn_sec_bg, btn_sec_txt = "#36312E", "#F5EFEA"
+        alert_bg, alert_border = "#28322F", BRAND_SAGE
+        delta_bg, delta_txt = "#253631", "#A3D5C5"
+        tab_active = BRAND_PEACH
     else:
-        app_bg, side_bg, card_bg = "#F9F6F3", "#FFFFFF", "#FFFFFF"
-        input_bg, border_c = "#FFFFFF", "#E3DBD4"
-        text_c, muted_c = "#4A4340", "#7C7C7C"
-        tab_bg, tab_txt = "#FFFFFF", "#7C7C7C"
-        drop_bg = "#FDF8F4"
-        btn_sec_bg, btn_sec_txt = "#FFFFFF", "#4A4340"
-        alert_bg, alert_border = "#FDF4EC", "#E8B998"
-        delta_bg, delta_txt = "#FDF0E6", "#9A5532"
-        tab_active = "#B87A56"
+        app_bg, side_bg, card_bg = "#F8F6F3", "#FFFFFF", "#FFFFFF"
+        input_bg, border_c = "#FFFFFF", "#E4DDD6"
+        text_c, muted_c = "#3F3A37", "#736C67"
+        tab_bg, tab_txt = "#FAF8F6", "#6D6763"
+        drop_bg = "#F5F9F7"
+        btn_sec_bg, btn_sec_txt = "#FFFFFF", "#3F3A37"
+        alert_bg, alert_border = BRAND_SAGE_SOFT, "#B7D3C9"
+        delta_bg, delta_txt = BRAND_SAGE_SOFT, "#37695B"
+        tab_active = BRAND_SAGE
 
     st.markdown(
         f"""
@@ -1289,20 +1325,25 @@ def _apply_theme_css() -> None:
         .stSelectSlider label p,
         .stSlider label p {{ color: {text_c} !important; }}
 
-        /* Починка уведомлений (warning / success / info / error) в тёмной и светлой темах */
-        [data-testid="stAlert"],
-        [data-testid="stAlert"] > div {{
+        /* Уведомления: чистая одинарная рамка и мягкий второй цвет */
+        [data-testid="stAlert"] {{
             background-color: {alert_bg} !important;
             border: 1px solid {alert_border} !important;
-            border-left: 4px solid {BRAND_TERRA} !important;
+            border-left: 4px solid {BRAND_SAGE} !important;
             color: {text_c} !important;
             border-radius: 12px !important;
+        }}
+        [data-testid="stAlert"] > div {{
+            background-color: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: {text_c} !important;
         }}
         [data-testid="stAlert"] p,
         [data-testid="stAlert"] span,
         [data-testid="stAlert"] strong {{ color: {text_c} !important; }}
 
-        /* Починка инпутов, селектов, мультиселектов и выпадающих меню в тёмной теме */
+        /* Инпуты, селекты, мультиселекты и выпадающие меню */
         [data-baseweb="input"],
         [data-baseweb="base-input"],
         [data-baseweb="select"] > div {{
@@ -1314,10 +1355,11 @@ def _apply_theme_css() -> None:
         [data-baseweb="select"] span,
         [data-baseweb="select"] div {{ color: {text_c} !important; }}
         [data-baseweb="tag"] {{
-            background-color: {BRAND_PEACH} !important;
-            color: #3D3532 !important;
+            background-color: {BRAND_SAGE_SOFT if not dark else "#2D423C"} !important;
+            border: 1px solid {BRAND_SAGE} !important;
+            color: {text_c} !important;
         }}
-        [data-baseweb="tag"] span {{ color: #3D3532 !important; }}
+        [data-baseweb="tag"] span {{ color: {text_c} !important; }}
         [data-baseweb="popover"],
         [data-baseweb="menu"],
         ul[role="listbox"] {{
@@ -1328,7 +1370,7 @@ def _apply_theme_css() -> None:
         ul[role="listbox"] li {{ color: {text_c} !important; }}
         ul[role="listbox"] li:hover {{ background-color: {input_bg} !important; }}
 
-        /* Починка expander и загрузчика файлов */
+        /* Expander и загрузчик файлов */
         [data-testid="stExpander"] {{
             background-color: {card_bg} !important;
             border: 1px solid {border_c} !important;
@@ -1338,7 +1380,7 @@ def _apply_theme_css() -> None:
         [data-testid="stExpander"] summary p {{ color: {text_c} !important; }}
         [data-testid="stFileUploaderDropzone"] {{
             background-color: {drop_bg} !important;
-            border: 1px dashed {BRAND_GREY} !important;
+            border: 1px dashed {BRAND_SAGE} !important;
             color: {text_c} !important;
         }}
         [data-testid="stFileUploaderDropzone"] span,
@@ -1349,7 +1391,7 @@ def _apply_theme_css() -> None:
             border: 1px solid {border_c} !important;
         }}
 
-        /* Метрики и дельты (починка белых плашек в тёмной теме) */
+        /* Метрики и дельты с лёгким вторым цветом (шалфей) */
         [data-testid="stMetric"], [data-testid="stMetric"] * {{
             pointer-events: none !important;
             user-select: none !important;
@@ -1359,10 +1401,10 @@ def _apply_theme_css() -> None:
         [data-testid="stMetric"] {{
             background-color: {card_bg} !important;
             border: 1px solid {border_c};
-            border-top: 3px solid {BRAND_PEACH};
+            border-top: 3px solid {BRAND_SAGE};
             border-radius: 14px;
             padding: 14px 18px;
-            box-shadow: 0 2px 8px rgba(30, 28, 27, 0.08);
+            box-shadow: 0 2px 8px rgba(30, 28, 27, 0.05);
         }}
         [data-testid="stMetricLabel"] p {{ color: {muted_c} !important; }}
         [data-testid="stMetricValue"] div {{ color: {text_c} !important; font-size: 1.4rem !important; }}
@@ -1380,25 +1422,38 @@ def _apply_theme_css() -> None:
             background-color: {card_bg} !important;
             border-radius: 16px !important;
             border: 1px solid {border_c} !important;
-            box-shadow: 0 4px 12px rgba(30, 28, 27, 0.06);
+            box-shadow: 0 2px 10px rgba(30, 28, 27, 0.04);
         }}
 
-        /* Кнопки в фирменной палитре #F8CBAD + #4A4340 */
-        .stButton > button[kind="primary"],
-        .stButton > button[kind="primary"] p {{
+        /* Кнопки без двойных рамок: рамка только на button, на p — чистый текст */
+        .stButton > button[kind="primary"] {{
             background-color: {BRAND_PEACH} !important;
             border: 1px solid {BRAND_TERRA} !important;
-            border-radius: 10px;
+            border-radius: 10px !important;
             color: #3D3532 !important;
-            font-weight: 700;
+            font-weight: 700 !important;
+        }}
+        .stButton > button[kind="primary"] p {{
+            background: transparent !important;
+            border: none !important;
+            color: #3D3532 !important;
+            font-weight: 700 !important;
         }}
         .stButton > button[kind="primary"]:hover {{ background-color: #EBB795 !important; }}
-        .stButton > button[kind="secondary"],
-        .stButton > button[kind="secondary"] p {{
+
+        .stButton > button[kind="secondary"] {{
             background-color: {btn_sec_bg} !important;
             color: {btn_sec_txt} !important;
-            border: 1px solid {BRAND_GREY} !important;
-            border-radius: 10px;
+            border: 1px solid {border_c} !important;
+            border-radius: 10px !important;
+        }}
+        .stButton > button[kind="secondary"] p {{
+            background: transparent !important;
+            border: none !important;
+            color: {btn_sec_txt} !important;
+        }}
+        .stButton > button[kind="secondary"]:hover {{
+            border-color: {BRAND_SAGE} !important;
         }}
 
         .stTabs [data-baseweb="tab-list"] {{ gap: 6px; flex-wrap: wrap; }}
@@ -1502,7 +1557,7 @@ def _render_campus_buildings_charts(slots_df: pd.DataFrame, bld_df: pd.DataFrame
     """Две диаграммы: нагрузка по слотам (до 19:30, пик после 3-й пары) и вклад 8 корпусов."""
     c1, c2 = st.columns(2)
     with c1:
-        colors = [ACCENT_RED if "ПИК" in s else (BRAND_PEACH if p <= 30 else BRAND_GREY) for s, p in zip(slots_df["Этап учебного дня"], slots_df["Загрузка (%)"])]
+        colors = [ACCENT_RED if "ПИК" in s else (BRAND_SAGE if p <= 30 else BRAND_PEACH) for s, p in zip(slots_df["Этап учебного дня"], slots_df["Загрузка (%)"])]
         fig_s = go.Figure(
             go.Bar(
                 x=slots_df["Временной слот"],
@@ -1700,7 +1755,7 @@ def _render_dish_card(item: dict, stu: dict, key_prefix: str) -> None:
                     <b>Состав:</b> {ing_html}
                 </div>
                 <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12.5px;color:{meta_col};margin:6px 0;">
-                    <span><b>КБЖУ:</b> {item['kcal']} ккал · Б {item['protein']} г · Ж {item['fat']} г · У {item['carbs']} г</span>
+                    <span><b>Калорийность:</b> {item['kcal']} ккал</span>
                     <span><b>⏱ Готовка и выдача:</b> ~{item['total_min']} мин (готовка {item['prep_min']} + очередь {item['queue_min']:.0f})</span>
                     <span style="color:{BRAND_TERRA};font-weight:700;">{stars} {item['rating']:.1f}/5 ({item['rating_cnt']})</span>
                 </div>
@@ -1775,7 +1830,7 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
         card_grad = (
             "linear-gradient(135deg, #8F3A2B 0%, #B84A39 100%)"
             if tier_info["status_short"] == "Риск"
-            else "linear-gradient(135deg, #5A4E4A 0%, #7C7C7C 52%, #B87A56 100%)"
+            else "linear-gradient(135deg, #4E6E64 0%, #6D6865 55%, #B87A56 100%)"
         )
         st.markdown(
             f"""
@@ -1901,14 +1956,14 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
                     "Популярные за месяц",
                     "Высокий рейтинг",
                     "Сначала дешевле",
-                    "Больше белка (БЖУ)",
+                    "Сначала легче (меньше ккал)",
                 ],
             )
 
             g1, g2, g3 = st.columns([1.2, 1.3, 1.5])
             price_range = g1.slider("Ценовой диапазон (₽):", 80, 260, (80, 260), 10)
-            excl_allergens = g2.multiselect("Исключить аллергены:", ["Глютен", "Молочное", "Яйца", "Орехи", "Кунжут", "Горчица"])
-            diet_tags = g3.multiselect("Особенности и БЖУ:", ["Халяль", "Для диабетиков", "Для спортсменов", "Острое", "До 300 ккал"])
+            excl_allergens = g2.multiselect("Исключить аллергены:", ["Глютен", "Молочное", "Яйца", "Орехи", "Кунжут", "Горчица"], placeholder="Выберите аллергены...")
+            diet_tags = g3.multiselect("Особенности питания:", ["Халяль", "Для диабетиков", "Для спортсменов", "Острое", "До 300 ккал"], placeholder="Выберите особенности...")
 
         filtered = []
         q_low = search_q.lower().strip()
@@ -1949,7 +2004,7 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
                 return (oos, -x["rating"], -x["week_sales"])
             if sort_mode == "Сначала дешевле":
                 return (oos, x["final_price"])
-            return (oos, -x["protein"], x["kcal"])
+            return (oos, x["kcal"], x["final_price"])
 
         filtered.sort(key=_sort_key)
         st.caption(f"Найдено блюд: **{len(filtered)}** (наверху — избранные и «Товар дня», отсутствующие — внизу списка).")
@@ -1979,11 +2034,12 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
                 else:
                     sel_name = st.selectbox("Выберите блюдо:", [m["name"] for m in avail_items])
                     chosen = next(m for m in avail_items if m["name"] == sel_name)
-                    rem_opts = st.multiselect("Убрать из состава:", chosen["removable"])
+                    rem_opts = st.multiselect("Убрать из состава:", chosen["removable"], placeholder="Выберите, что убрать...")
                     sel_addons = st.multiselect(
                         "Добавить в блюдо:",
                         list(chosen["addons"].keys()),
                         format_func=lambda a: f"{a} (+{chosen['addons'][a][0]} ₽, +{chosen['addons'][a][1]} ккал)",
+                        placeholder="Выберите добавки...",
                     )
                     add_p = sum(chosen["addons"][a][0] for a in sel_addons)
                     add_k = sum(chosen["addons"][a][1] for a in sel_addons)
@@ -1992,7 +2048,7 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
                     add_c = sum(chosen["addons"][a][4] for a in sel_addons)
                     st.info(
                         f"**Итог:** **{chosen['final_price'] + add_p} ₽** · "
-                        f"КБЖУ: {chosen['kcal'] + add_k} ккал (Б:{chosen['protein'] + add_pr} Ж:{chosen['fat'] + add_f} У:{chosen['carbs'] + add_c}) · "
+                        f"Калорийность: **{chosen['kcal'] + add_k} ккал** · "
                         f"~**{chosen['total_min'] + (1 if sel_addons else 0)} мин**"
                     )
                     if st.button("➕ Добавить в корзину", type="primary", use_container_width=True):
@@ -2157,7 +2213,7 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
                 preset_q = "Что есть без глютена?"
             if q_cols[3].button("Для спортсменов?", use_container_width=True):
                 preset_q = "Что для спортсменов?"
-            user_q = st.text_input("Ваш вопрос ассистенту:", value=preset_q, placeholder="Спросите про БЖУ, аллергены, расписание пар или баллы...")
+            user_q = st.text_input("Ваш вопрос ассистенту:", value=preset_q, placeholder="Спросите про состав, калорийность, аллергены, пары или баллы...")
             if user_q:
                 st.success(answer_menu_assistant(user_q, menu_items, advice, current_time))
 
@@ -2198,7 +2254,7 @@ def render_admin_view(
             sdf = sp["series_df"]
             fig_lag = go.Figure()
             fig_lag.add_trace(go.Scatter(x=sdf["minute"], y=sdf["Столовая"], name="Столовая", line=dict(color=BRAND_TERRA, width=3.5)))
-            colors = [BRAND_GREY, BRAND_DARK, ACCENT_PURPLE]
+            colors = [BRAND_SAGE, BRAND_GREY, ACCENT_PURPLE]
             for idx, loc in enumerate(sp["cafe_locs"]):
                 fig_lag.add_trace(go.Scatter(x=sdf["minute"], y=sdf[loc], name=loc, line=dict(color=colors[idx % len(colors)], width=2.5)))
             fig_lag.add_vline(x=sp["peak_stol_min"], line_dash="dash", line_color=BRAND_TERRA, annotation_text=f"Пик Столовой: {sp['peak_stol_str']}")
@@ -2261,13 +2317,13 @@ def render_admin_view(
                 with c2:
                     fig_pr = go.Figure()
                     fig_pr.add_trace(go.Bar(name="Столовая (₽)", x=sub_df["Блюдо столовой"], y=sub_df["Цена столовая (₽)"], marker_color=BRAND_PEACH, marker_line_color=BRAND_TERRA, marker_line_width=1))
-                    fig_pr.add_trace(go.Bar(name="Аналог в кафе (₽)", x=sub_df["Блюдо столовой"], y=sub_df["Цена кафе (₽)"], marker_color=BRAND_GREY))
+                    fig_pr.add_trace(go.Bar(name="Аналог в кафе (₽)", x=sub_df["Блюдо столовой"], y=sub_df["Цена кафе (₽)"], marker_color=BRAND_SAGE))
                     fig_pr.update_layout(barmode="group", title="Разница в цене: переплата студентов из-за очереди")
                     _render_static_chart(fig_pr, 310)
 
     with tab_rules:
         with st.container(border=True):
-            st.subheader("🧪 Тест Rule-based алгоритма (проверка логики правил)")
+            st.subheader("🧪 Тест алгоритма балансировки (проверка правил)")
             t1, t2, t3, t4, t5 = st.columns(5)
             t_dow = t1.selectbox(
                 "День недели",
