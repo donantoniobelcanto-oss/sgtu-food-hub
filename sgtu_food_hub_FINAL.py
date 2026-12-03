@@ -1382,16 +1382,21 @@ def _apply_theme_css() -> None:
         [data-testid="stAlert"] p, [data-testid="stAlert"] span,
         [data-testid="stAlert"] strong {{ color: {text_c} !important; }}
 
-        /* Поля поиска, селекты и мультиселекты — 0% белого в тёмной теме */
-        [data-testid="stTextInputRootElement"],
-        [data-testid="stTextInputRootElement"] > div,
-        [data-testid="stTextInputRootElement"] input,
-        [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-        [data-testid="stSelectbox"] [data-baseweb="select"] > div > div,
-        [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
-        [data-testid="stMultiSelect"] [data-baseweb="select"] > div > div,
-        div[data-baseweb="input"], div[data-baseweb="base-input"],
-        div[data-baseweb="input"] input, div[data-baseweb="base-input"] input {{
+        /* Поля ввода, поиск, selectbox и multiselect — 0% белого в тёмной теме */
+        .stApp [data-testid="stTextInputRootElement"],
+        .stApp [data-testid="stTextInputRootElement"] > div,
+        .stApp [data-testid="stTextInputRootElement"] input,
+        .stApp div[data-baseweb="input"],
+        .stApp div[data-baseweb="base-input"],
+        .stApp div[data-baseweb="input"] input,
+        .stApp div[data-baseweb="base-input"] input,
+        .stApp [data-baseweb="select"],
+        .stApp [data-baseweb="select"] > div,
+        .stApp [data-baseweb="select"] > div > div,
+        .stApp [data-baseweb="select"] input,
+        .stApp .stSelectbox [data-baseweb="select"] > div,
+        .stApp .stMultiSelect [data-baseweb="select"] > div,
+        .stApp [role="combobox"] {{
             background-color: {input_bg} !important;
             border-color: {border_c} !important;
             color: {text_c} !important;
@@ -1402,21 +1407,24 @@ def _apply_theme_css() -> None:
             -webkit-text-fill-color: {muted_c} !important;
             opacity: 1 !important;
         }}
-        [data-baseweb="select"] span, [data-baseweb="select"] div,
-        [data-baseweb="select"] input {{
+        .stApp [data-baseweb="select"] span,
+        .stApp [data-baseweb="select"] div {{
             color: {text_c} !important;
             -webkit-text-fill-color: {text_c} !important;
         }}
-        [data-baseweb="select"] svg, [data-baseweb="input"] svg {{
+        .stApp [data-baseweb="select"] svg,
+        .stApp [data-baseweb="input"] svg {{
             fill: {text_c} !important;
             color: {text_c} !important;
         }}
-        [data-baseweb="tag"] {{
+        .stApp [data-baseweb="select"] [data-baseweb="tag"],
+        .stApp [data-baseweb="tag"] {{
             background-color: {tag_bg} !important;
             border: 1px solid {BRAND_TERRA} !important;
             color: {text_c} !important;
         }}
-        [data-baseweb="tag"] span, [data-baseweb="tag"] svg {{
+        .stApp [data-baseweb="tag"] span,
+        .stApp [data-baseweb="tag"] svg {{
             color: {text_c} !important;
             fill: {text_c} !important;
         }}
@@ -1505,9 +1513,9 @@ def _apply_theme_css() -> None:
             border: 1px solid {border_c} !important;
             border-radius: 16px !important;
         }}
-        [data-testid="stPlotlyChart"], .js-plotly-plot .plotly .main-svg {{
-            background-color: {card_bg} !important;
+        [data-testid="stPlotlyChart"] {{
             border-radius: 12px !important;
+            overflow: hidden !important;
         }}
         [data-baseweb="radio"] > div:first-child {{
             background-color: {input_bg} !important;
