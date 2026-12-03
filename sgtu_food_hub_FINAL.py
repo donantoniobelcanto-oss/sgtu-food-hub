@@ -59,7 +59,7 @@ ACCENT_ORANGE = "#F59E0B"
 ACCENT_RED = "#E53935"
 
 STATIC_PLOT_CONFIG = {
-    "staticPlot": True,
+    "staticPlot": False,
     "displayModeBar": False,
     "scrollZoom": False,
     "doubleClick": False,
@@ -750,6 +750,16 @@ def compute_substitution_analysis(
     a_sub = adj_df[(adj_df["minute_of_day"] >= start_m) & (adj_df["minute_of_day"] <= end_m)].copy()
     a_sub["bin"] = ((a_sub["minute_of_day"] - start_m) // bin_minutes) * bin_minutes + start_m
 
+    # Общая загрузка столовой (чеки за 5-минутный бин)
+    stol_load = (
+        c_sub.groupby("bin")["receipt_id"]
+        .nunique()
+        .reindex(grid, fill_value=0)
+        .rolling(3, center=True, min_periods=1)
+        .mean()
+        .to_numpy(dtype=float)
+    )
+
     rows = []
     for _, r in map_df.iterrows():
         cd = r["cafeteria_dish"]
@@ -757,9 +767,31 @@ def compute_substitution_analysis(
         if pd.isna(cd) or pd.isna(ad):
             continue
 
-        sc = c_sub[c_sub["dish"] == cd].groupby("bin")["quantity"].sum().reindex(grid, fill_value=0).rolling(3, center=True, min_periods=1).mean().to_numpy(dtype=float)
-        sa = a_sub[a_sub["dish"] == ad].groupby("bin")["quantity"].sum().reindex(grid, fill_value=0).rolling(3, center=True, min_periods=1).mean().to_numpy(dtype=float)
+        sc = (
+            c_sub[c_sub["dish"] == cd]
+            .groupby("bin")["quantity"]
+            .sum()
+            .reindex(grid, fill_value=0)
+            .rolling(3, center=True, min_periods=1)
+            .mean()
+            .to_numpy(dtype=float)
+        )
+        sa = (
+            a_sub[a_sub["dish"] == ad]
+            .groupby("bin")["quantity"]
+            .sum()
+            .reindex(grid, fill_value=0)
+            .rolling(3, center=True, min_periods=1)
+            .mean()
+            .to_numpy(dtype=float)
+        )
+
         _, blag, bcorr = _cross_corr_df(sc, sa, bin_minutes)
+        _, lag_load, corr_load = _cross_corr_df(stol_load, sa, bin_minutes)
+        if bcorr == 0.0:
+            blag = 0
+        if corr_load == 0.0:
+            lag_load = 0
 
         qty_caf = int(caf_df[caf_df["dish"] == cd]["quantity"].sum())
         qty_adj = int(adj_df[adj_df["dish"] == ad]["quantity"].sum())
@@ -770,7 +802,7 @@ def compute_substitution_analysis(
         wo_qty = int(prod_df[prod_df["dish"] == cd]["written_off_portions"].sum())
         wo_loss = int(prod_df[prod_df["dish"] == cd]["loss_rub"].sum())
 
-        peak_mask = (grid >= 12 * 60 + 45) & (grid <= 13 * 60 + 40)
+        peak_mask = (grid >= 12 * 60 + 30) & (grid <= 13 * 60 + 40)
         cafe_share_peak = sa[peak_mask].sum() / max(1e-6, sc[peak_mask].sum() + sa[peak_mask].sum()) * 100
 
         rows.append(
@@ -784,14 +816,25 @@ def compute_substitution_analysis(
                 "Ушло в кафе (аналог)": qty_adj,
                 "Списано в столовой": wo_qty,
                 "Убыток списаний (₽)": wo_loss,
-                "Лаг (мин)": blag,
-                "Корреляция": round(bcorr, 3),
+                "Корр. с загрузкой столовой": round(corr_load, 3),
+                "Лаг от нагрузки (мин)": lag_load,
+                "Лаг по паре (мин)": blag,
+                "Корреляция пары": round(bcorr, 3),
                 "Доля кафе в пик (%)": round(cafe_share_peak, 1),
             }
         )
 
     if not rows:
-        return pd.DataFrame(columns=["Блюдо столовой", "Аналог в кафе", "Убыток списаний (₽)"])
+        return pd.DataFrame(
+            columns=[
+                "Блюдо столовой",
+                "Аналог в кафе",
+                "Ушло в кафе (аналог)",
+                "Списано в столовой",
+                "Убыток списаний (₽)",
+                "Корр. с загрузкой столовой",
+            ]
+        )
 
     return pd.DataFrame(rows).sort_values("Убыток списаний (₽)", ascending=False)
 
@@ -887,6 +930,88 @@ def compute_production_and_forecast(
         "monthly_total_saving": int(round((weekly_plan_saving + weekly_discount_saving) * 4.4)),
     }
     return dish_agg, dow_agg, forecast_df, summary
+
+
+def evaluate_balancing_rule(
+    dow: int,
+    time_str: str,
+    stol_wait: float,
+    cafe_wait: float,
+    stock_left: int,
+) -> dict:
+    """Rule-based движок балансировки потоков и предотвращения списаний."""
+    m = str_to_min(time_str)
+    is_peak_window = 12 * 60 + 30 <= m <= 13 * 60 + 40
+    is_friday = dow == 4
+
+    # Приоритет 1: критическая очередь в столовой (в пик или при внезапном наплыве)
+    if (is_peak_window and stol_wait >= 5.0) or stol_wait >= 6.5:
+        if cafe_wait < 4.0 and cafe_wait + 1.0 < stol_wait:
+            return {
+                "rule": "R1 — Перенаправление быстрого спроса в кафе",
+                "severity": "warning",
+                "manager": (
+                    "Открыть доп. кассу; переключить быстрые позиции (суп/салат/сэндвич) "
+                    "в соседние кафе; активировать пуш на предзаказ после 13:50."
+                ),
+                "student": (
+                    f"В столовой очередь ~{stol_wait:.1f} мин. Сейчас быстрее в соседнем кафе "
+                    f"(~{cafe_wait:.1f} мин) или по предзаказу в столовой на 13:50 (-15% и +6 Б)."
+                ),
+                "effect": "Снижение очереди столовой на 30–35% без потери общей выручки кампуса.",
+            }
+        return {
+            "rule": "R2 — Перегруз всех точек (сдвиг спроса по времени)",
+            "severity": "error",
+            "manager": (
+                "Вынести экспресс-комбо на отдельную стойку; включить повышенный бонус +6 Б «Пряник» "
+                "и скидку 15% за перенос обеда на 13:50–15:00."
+            ),
+            "student": (
+                f"Перегружены и столовая (~{stol_wait:.1f} мин), и кафе (~{cafe_wait:.1f} мин). "
+                "Оформите предзаказ на 13:50+ — получите скидку 15% и +6 Б."
+            ),
+            "effect": "Сглаживание пика на 20–25% и удержание 12–18 чеков в контуре кампуса.",
+        }
+
+    # Приоритет 2: защита от списаний во второй половине дня
+    if m >= 13 * 60 + 45 and stock_left >= 6:
+        disc = 30 if is_friday else 25
+        saved_portions = max(1, int(round(stock_left * (0.75 if is_friday else 0.65))))
+        saved_rub = saved_portions * 75
+        fri_note = " Пятничный режим: сократить закладку следующей партии на 35%." if is_friday else ""
+        return {
+            "rule": "R3 — Анти-списание остатков («Счастливый час»)",
+            "severity": "success",
+            "manager": (
+                f"Запустить авто-скидку -{disc}% на остатки ({stock_left} порц.) до закрытия "
+                f"и отправить уведомление студентам ближайших корпусов.{fri_note}"
+            ),
+            "student": (
+                f"Действует «Счастливый час»: скидка -{disc}% на готовые блюда в столовой "
+                f"(очередь ~{stol_wait:.1f} мин) и +6 Б «Пряник»."
+            ),
+            "effect": f"Распродажа ~{saved_portions} из {stock_left} порций (экономия ~{saved_rub:,} ₽ себестоимости).".replace(",", " "),
+        }
+
+    # Приоритет 3: утреннее окно до пика
+    if m < 12 * 60 + 30:
+        return {
+            "rule": "R0-Утро — Стимулирование раннего обеда до пика",
+            "severity": "info",
+            "manager": "Поддерживать стандартную раздачу; таргетировать пуш на корпуса СЭИ, УрбаС и ИнПИТ.",
+            "student": f"Свободно (~{stol_wait:.1f} мин). Успейте пообедать до 12:30 со скидкой по зачётке и +5 Б.",
+            "effect": "Сдвиг 10–15% обеденного потока на утренние часы.",
+        }
+
+    # Штатный непик
+    return {
+        "rule": "R0 — Штатный режим (сбалансированная нагрузка)",
+        "severity": "info",
+        "manager": "Поддерживать базовый план варки; мониторить остатки перед 15:00.",
+        "student": f"В столовой свободно (~{stol_wait:.1f} мин). Можно спокойно пообедать без переплаты в кафе.",
+        "effect": "Стабильная оборачиваемость зала и минимальный риск списаний.",
+    }
 
 
 def build_next_week_rules_table(caf_df: pd.DataFrame, prod_df: pd.DataFrame) -> pd.DataFrame:
@@ -1024,24 +1149,29 @@ def get_student_live_advice(
     tier_info: dict,
 ) -> dict:
     cur_m = str_to_min(current_time_str)
-    # Очередь столовой согласована с расписанием пар (пик после 3-й пары 13:00–13:40)
-    if 13 * 60 <= cur_m <= 13 * 60 + 40:
-        wait_stol = 9.5
-    elif 11 * 60 + 30 <= cur_m < 13 * 60:
-        wait_stol = 5.4
-    elif 15 * 60 + 10 <= cur_m <= 16 * 60 + 50:
-        wait_stol = 2.0
-    elif cur_m > 16 * 60 + 50:
-        wait_stol = 1.5
-    else:
-        win_caf = caf_df[(caf_df["minute_of_day"] >= cur_m - 12) & (caf_df["minute_of_day"] <= cur_m + 12)]
-        if not win_caf.empty and not pd.isna(win_caf["service_minutes"].mean()):
-            wait_stol = round(float(win_caf["service_minutes"].mean()), 1)
-        else:
-            wait_stol = 2.8
 
-    is_peak_after_3rd = 13 * 60 <= cur_m <= 13 * 60 + 40
-    is_offpeak = not is_peak_after_3rd and ((cur_m < 12 * 60 + 15) or (cur_m >= 13 * 60 + 45))
+    # Приоритет — фактическим данным из cafeteria_transactions.csv
+    wait_stol = None
+    if not caf_df.empty and "service_minutes" in caf_df.columns:
+        win_caf = caf_df[(caf_df["minute_of_day"] >= cur_m - 15) & (caf_df["minute_of_day"] <= cur_m + 15)]
+        if not win_caf.empty:
+            avg_wait = win_caf["service_minutes"].mean()
+            if not pd.isna(avg_wait):
+                wait_stol = round(float(avg_wait), 1)
+
+    # Резервная оценка для утренних/вечерних часов, отсутствующих в CSV
+    if wait_stol is None:
+        if 12 * 60 + 30 <= cur_m <= 13 * 60 + 40:
+            wait_stol = 8.2
+        elif 11 * 60 + 30 <= cur_m < 12 * 60 + 30:
+            wait_stol = 4.2
+        elif cur_m >= 15 * 60 + 10:
+            wait_stol = 1.8
+        else:
+            wait_stol = 2.4
+
+    is_peak = (12 * 60 + 30 <= cur_m <= 13 * 60 + 40) or (wait_stol >= 5.0)
+    is_offpeak = (not is_peak) and ((cur_m < 12 * 60 + 30) or (cur_m >= 13 * 60 + 45))
     is_happy_hour = cur_m >= 14 * 60
 
     if is_happy_hour and tier_info["early_writeoff_access"]:
@@ -1053,17 +1183,18 @@ def get_student_live_advice(
 
     points_now = tier_info["points_per_offpeak"] if is_offpeak else 5
 
-    win_adj = adj_df[(adj_df["minute_of_day"] >= cur_m - 12) & (adj_df["minute_of_day"] <= cur_m + 12)]
-    n_days = max(1, adj_df["date"].nunique())
     cafe_waits = {}
-    for loc in sorted(adj_df["location"].unique()):
-        cnt = win_adj[win_adj["location"] == loc]["receipt_id"].nunique() / n_days
-        cafe_waits[loc] = round(max(1.5, cnt * 0.65), 1)
+    if not adj_df.empty:
+        win_adj = adj_df[(adj_df["minute_of_day"] >= cur_m - 15) & (adj_df["minute_of_day"] <= cur_m + 15)]
+        n_days = max(1, adj_df["date"].nunique())
+        for loc in sorted(adj_df["location"].unique()):
+            cnt = win_adj[win_adj["location"] == loc]["receipt_id"].nunique() / n_days
+            cafe_waits[loc] = round(max(1.5, cnt * 0.55), 1)
 
     return {
         "wait_stol": wait_stol,
         "cafe_waits": cafe_waits,
-        "is_peak": is_peak_after_3rd,
+        "is_peak": is_peak,
         "is_offpeak": is_offpeak,
         "is_happy_hour": is_happy_hour,
         "discount_now": discount_now,
@@ -1174,6 +1305,8 @@ def _style_fig(fig: go.Figure, height: int = 350) -> go.Figure:
     dark = _is_dark()
     txt_col = "#E2E8F0" if dark else "#1E293B"
     grid_col = "rgba(148,163,184,0.18)" if dark else "rgba(15,23,42,0.08)"
+    hover_bg = "#1E293B" if dark else "#FFFFFF"
+    hover_border = "#475569" if dark else "#CBD5E1"
     fig.update_layout(
         height=height,
         paper_bgcolor="rgba(0,0,0,0)",
@@ -1182,7 +1315,8 @@ def _style_fig(fig: go.Figure, height: int = 350) -> go.Figure:
         font=dict(family="Inter, sans-serif", color=txt_col, size=12),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, font=dict(color=txt_col)),
         dragmode=False,
-        hovermode=False,
+        hovermode="closest",
+        hoverlabel=dict(bgcolor=hover_bg, bordercolor=hover_border, font=dict(color=txt_col, size=12)),
         clickmode="none",
     )
     fig.update_xaxes(fixedrange=True, gridcolor=grid_col, tickfont=dict(color=txt_col), title_font=dict(color=txt_col))
@@ -1311,17 +1445,7 @@ def _apply_theme_css() -> None:
         [data-testid="stMetricValue"] div {{ color: {text_c} !important; }}
         [data-testid="stMetricValue"] {{ font-size: 1.4rem !important; }}
 
-        /* Графики: полный запрет взаимодействия, масштабирования и панелей */
-        [data-testid="stPlotlyChart"],
-        [data-testid="stPlotlyChart"] *,
-        .js-plotly-plot,
-        .js-plotly-plot *,
-        .modebar-container {{
-            pointer-events: none !important;
-            user-select: none !important;
-            -webkit-user-select: none !important;
-            cursor: default !important;
-        }}
+        /* Графики: скрываем служебные панели, оставляя hover-подсказки */
         .modebar-container,
         [data-testid="stElementToolbar"] {{
             display: none !important;
@@ -1496,6 +1620,22 @@ def _render_campus_buildings_charts(slots_df: pd.DataFrame, bld_df: pd.DataFrame
 def _render_student_login() -> Optional[dict]:
     students = st.session_state.students_db
 
+    if st.session_state.logged_zachetka == "GUEST":
+        if "guest_student" not in st.session_state:
+            st.session_state.guest_student = {
+                "zachetka": "ГОСТЬ",
+                "fio": "Гостевой просмотр",
+                "building": "Главный",
+                "group": "Без авторизации",
+                "benefit": "Гость (без льгот)",
+                "campus_score": 60,
+                "bonuses": 0,
+                "offpeak_visits": 0,
+                "favorites": [],
+                "last_reason": "Войдите по зачётке для начисления баллов «Пряник»",
+            }
+        return st.session_state.guest_student
+
     if st.session_state.logged_zachetka:
         for s in students:
             if s["zachetka"] == st.session_state.logged_zachetka:
@@ -1518,6 +1658,10 @@ def _render_student_login() -> Optional[dict]:
                     st.rerun()
                 else:
                     st.error("Зачётка не найдена. Проверьте номер или зарегистрируйте новую справа.")
+
+            if st.button("👀 Быстрый просмотр очередей и меню без зачётки", key="guest_login_btn", use_container_width=True):
+                st.session_state.logged_zachetka = "GUEST"
+                st.rerun()
 
             st.caption("Быстрый вход для демонстрации:")
             demo_cols = st.columns(3)
@@ -1759,6 +1903,53 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, prod_df: pd.
             st.success(
                 f"✅ **Свободное непиковое окно ({current_time})!** Очередь ~**{advice['wait_stol']} мин**, скидка **{advice['discount_now']}%** и **+5 Б**."
             )
+
+    with st.container(border=True):
+        st.markdown(f"#### 🚦 Куда пойти прямо сейчас ({current_time})?")
+        points = [("Столовая", advice["wait_stol"], f"Скидка {advice['discount_now']}%")] + [
+            (loc, w, "Соседнее кафе") for loc, w in advice["cafe_waits"].items()
+        ]
+        best_loc = min(points, key=lambda x: x[1])[0] if points else "Столовая"
+
+        p_cols = st.columns(len(points) + 1)
+        for col, (p_name, p_wait, p_note) in zip(p_cols[:-1], points):
+            badge = "🔴 Пик" if p_wait >= 5.0 else ("🟡 Умеренно" if p_wait >= 3.0 else "🟢 Свободно")
+            fast_tag = " · **✅ Быстрее всех**" if p_name == best_loc else ""
+            col.markdown(f"**{p_name}**{fast_tag}  \n{badge} · **~{p_wait:.1f} мин**  \n*{p_note}*")
+
+        with p_cols[-1]:
+            if st.button("🍱 Комбо дня в 1 клик\n(Суп + Горячее)", key="btn_quick_combo", type="primary", use_container_width=True):
+                soup = next(
+                    (m for m in menu_items if m["location"] == "Столовая" and m["category"] == "Супы" and m["stock"] > 0),
+                    None,
+                )
+                hot = next(
+                    (m for m in menu_items if m["location"] == "Столовая" and m["category"] == "Горячее" and m["stock"] > 0),
+                    None,
+                )
+                picked = [m for m in (soup, hot) if m is not None]
+                if not picked:
+                    st.warning("Позиции для комбо дня сейчас закончились.")
+                else:
+                    for pick in picked:
+                        st.session_state.cart.append(
+                            {
+                                "name": pick["name"],
+                                "location": pick["location"],
+                                "price": pick["final_price"],
+                                "kcal": pick["kcal"],
+                                "protein": pick["protein"],
+                                "fat": pick["fat"],
+                                "carbs": pick["carbs"],
+                                "prep_min": pick["total_min"],
+                                "removed": [],
+                                "addons": [],
+                            }
+                        )
+                    names_txt = " + ".join(p["name"] for p in picked)
+                    total_p = sum(p["final_price"] for p in picked)
+                    st.toast(f"Добавлено: {names_txt} ({total_p} ₽). Перейдите в «Конструктор» для оплаты.")
+                    st.rerun()
 
     st_tab1, st_tab2, st_tab3, st_tab4, st_tab5, st_tab6 = st.tabs(
         [
@@ -2024,7 +2215,7 @@ def render_admin_view(
             "⏱️ 4. Лаг и перелив",
             "🔄 5. Замещение блюд",
             "♻️ 6. Списания и прогноз",
-            "📋 7. Правила разгрузки",
+            "📋 7. Рекомендации для управляющего",
         ]
     )
 
@@ -2185,6 +2376,29 @@ def render_admin_view(
             st.subheader("Переток спроса, переплата студентов и одновременные списания")
             _render_table(sub_df)
             if not sub_df.empty:
+                top_sub = sub_df.sort_values("Ушло в кафе (аналог)", ascending=True)
+                max_x = max(1.0, float(top_sub["Ушло в кафе (аналог)"].max()))
+                fig_top = go.Figure(
+                    go.Bar(
+                        y=top_sub["Аналог в кафе"] + " ← " + top_sub["Блюдо столовой"],
+                        x=top_sub["Ушло в кафе (аналог)"],
+                        orientation="h",
+                        marker_color=ACCENT_PURPLE,
+                        text=[
+                            f"{int(q)} порц. (r={r:.2f}, лаг {int(lg):+d} мин)"
+                            for q, r, lg in zip(
+                                top_sub["Ушло в кафе (аналог)"],
+                                top_sub["Корр. с загрузкой столовой"],
+                                top_sub["Лаг от нагрузки (мин)"],
+                            )
+                        ],
+                        textposition="outside",
+                    )
+                )
+                fig_top.update_layout(title="🏆 Топ блюд-заместителей (переток и корреляция с загрузкой столовой)")
+                fig_top.update_xaxes(title="Продано в кафе (порций)", range=[0, max_x * 1.42])
+                _render_static_chart(fig_top, 290)
+
                 c1, c2 = st.columns(2)
                 with c1:
                     fig_sub = go.Figure()
@@ -2235,8 +2449,37 @@ def render_admin_view(
             st.subheader("📅 План варки на 30 ноября – 4 декабря 2026")
             _render_table(forecast_df)
 
-    # --- ВКЛАДКА 7: Правила разгрузки на неделю + симулятор эффекта ---
+    # --- ВКЛАДКА 7: Рекомендации для управляющего (тестер правил + таблица + симулятор) ---
     with tab6:
+        with st.container(border=True):
+            st.subheader("🧪 Тест Rule-based алгоритма (проверка логики правил)")
+            t1, t2, t3, t4, t5 = st.columns(5)
+            t_dow = t1.selectbox(
+                "День недели",
+                list(DOW_LABELS.keys()),
+                format_func=lambda d: DOW_LABELS[d],
+                index=3,
+                key="rule_test_dow",
+            )
+            t_time = t2.select_slider(
+                "Время",
+                options=["11:15", "12:30", "12:50", "13:15", "14:15", "15:00"],
+                value="12:50",
+                key="rule_test_time",
+            )
+            t_sw = t3.slider("Очередь столовой (мин)", 1.0, 12.0, 6.5, 0.5, key="rule_test_sw")
+            t_cw = t4.slider("Очередь кафе (мин)", 1.0, 10.0, 2.5, 0.5, key="rule_test_cw")
+            t_st = t5.slider("Остаток порций", 0, 30, 14, 1, key="rule_test_st")
+
+            res = evaluate_balancing_rule(t_dow, t_time, t_sw, t_cw, t_st)
+            msg = (
+                f"**Сработало правило: {res['rule']}**\n\n"
+                f"- **Управляющему:** {res['manager']}\n"
+                f"- **Студенту:** {res['student']}\n"
+                f"- **Прогноз эффекта:** {res['effect']}"
+            )
+            getattr(st, res["severity"])(msg)
+
         with st.container(border=True):
             st.subheader("📋 Таблица правил разгрузки столовой на 30 ноя – 4 дек 2026 (с учётом 8 корпусов)")
             rules_df = build_next_week_rules_table(caf_df, prod_df)
@@ -2291,7 +2534,7 @@ def main() -> None:
         )
 
         # Демо-время строго в пределах учебного дня до 19:30 (без 19:30–00:00)
-        demo_times = ["08:30", "09:40", "11:20", "13:15", "14:15", "15:30", "17:15", "18:30"]
+        demo_times = ["08:30", "11:20", "12:30", "12:50", "13:15", "14:15", "15:30", "17:15", "18:30"]
         current_time = st.select_slider("Демо-время кампуса (до 19:30):", options=demo_times, value="13:15")
         st.caption(get_current_pair_status(current_time))
 
