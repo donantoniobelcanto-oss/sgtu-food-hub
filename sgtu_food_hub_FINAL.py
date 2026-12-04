@@ -2668,7 +2668,6 @@ def main() -> None:
 
     with st.sidebar:
         st.markdown("## 🍽️ Умный фуд-хаб СГТУ")
-        st.caption("8 корпусов · Пары до 19:30 · Кнут и пряник")
         st.divider()
 
         role = st.radio(
@@ -2679,7 +2678,6 @@ def main() -> None:
 
         demo_times = ["08:30", "11:20", "12:30", "12:50", "13:15", "14:15", "15:30", "17:15", "18:30"]
         current_time = st.select_slider("Демо-время кампуса (до 19:30):", options=demo_times, value="13:15")
-        st.caption(get_current_pair_status(current_time))
 
         st.divider()
         with st.expander("📂 Загрузить / заменить таблицы данных", expanded=False):
@@ -2687,14 +2685,11 @@ def main() -> None:
             f_adj = st.file_uploader("Транзакции соседних кафе", type=["csv"])
             f_map = st.file_uploader("Соответствие блюд меню", type=["csv"])
 
-    caf_df, adj_df, map_df, src_label = load_all_datasets(
+    caf_df, adj_df, map_df, _src_label = load_all_datasets(
         f_caf.getvalue() if f_caf else None,
         f_adj.getvalue() if f_adj else None,
         f_map.getvalue() if f_map else None,
     )
-
-    with st.sidebar:
-        st.success(src_label)
 
     _render_theme_toggle_corner()
 
