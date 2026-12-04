@@ -147,7 +147,7 @@ MENU_CATALOG = [
         "base_price": 179, "stock": 14, "prep_min": 3,
         "kcal": 465, "protein": 24, "fat": 22, "carbs": 42,
         "ingredients": ["Куриный фарш", "Картофель", "Сливочное масло", "Молоко", "Пшеничные сухари", "Лук репчатый", "Яйцо"],
-        "allergens": ["Глютен", "Молочное", "Яйца"],
+        "allergens": ["Молочное"],
         "halal": True, "spicy": False, "diabetic": False, "sport": True,
         "rating_sum": 182.4, "rating_cnt": 38,
         "removable": ["Лук репчатый", "Сливочное масло", "Подлива"],
@@ -169,7 +169,7 @@ MENU_CATALOG = [
         "base_price": 195, "stock": 11, "prep_min": 4,
         "kcal": 510, "protein": 29, "fat": 16, "carbs": 61,
         "ingredients": ["Макароны из твёрдых сортов пшеницы", "Куриное филе", "Сливки 10%", "Сыр твёрдый", "Чеснок", "Итальянские травы"],
-        "allergens": ["Глютен", "Молочное"],
+        "allergens": ["Молочное"],
         "halal": True, "spicy": False, "diabetic": False, "sport": True,
         "rating_sum": 173.9, "rating_cnt": 37,
         "removable": ["Сыр твёрдый", "Чеснок", "Сливочный соус"],
@@ -180,7 +180,7 @@ MENU_CATALOG = [
         "base_price": 99, "stock": 9, "prep_min": 1,
         "kcal": 115, "protein": 3, "fat": 7, "carbs": 10,
         "ingredients": ["Огурцы свежие", "Томаты", "Перец болгарский", "Лист салата", "Оливковое масло", "Кунжут"],
-        "allergens": ["Кунжут"],
+        "allergens": [],
         "halal": True, "spicy": False, "diabetic": True, "sport": True,
         "rating_sum": 133.4, "rating_cnt": 29,
         "removable": ["Кунжут", "Перец болгарский", "Оливковое масло"],
@@ -202,7 +202,7 @@ MENU_CATALOG = [
         "base_price": 207, "stock": 12, "prep_min": 3,
         "kcal": 420, "protein": 22, "fat": 17, "carbs": 44,
         "ingredients": ["Тостовый хлеб пшеничный", "Куриное филе", "Сыр чеддер", "Томаты", "Лист салата", "Горчичный соус"],
-        "allergens": ["Глютен", "Молочное", "Горчица"],
+        "allergens": ["Молочное"],
         "halal": True, "spicy": False, "diabetic": False, "sport": False,
         "rating_sum": 135.0, "rating_cnt": 30,
         "removable": ["Горчичный соус", "Томаты", "Сыр чеддер"],
@@ -213,7 +213,7 @@ MENU_CATALOG = [
         "base_price": 224, "stock": 8, "prep_min": 4,
         "kcal": 445, "protein": 24, "fat": 18, "carbs": 46,
         "ingredients": ["Тортилья пшеничная", "Курица гриль", "Огурец", "Пекинская капуста", "Соус цезарь", "Сыр"],
-        "allergens": ["Глютен", "Молочное", "Яйца"],
+        "allergens": ["Молочное"],
         "halal": True, "spicy": False, "diabetic": False, "sport": True,
         "rating_sum": 128.8, "rating_cnt": 28,
         "removable": ["Соус цезарь", "Сыр", "Огурец"],
@@ -224,7 +224,7 @@ MENU_CATALOG = [
         "base_price": 215, "stock": 5, "prep_min": 7,
         "kcal": 495, "protein": 27, "fat": 19, "carbs": 52,
         "ingredients": ["Лаваш пшеничный", "Курица на вертеле", "Капуста", "Томаты", "Перец чили", "Соус шрирача", "Чесночный соус"],
-        "allergens": ["Глютен", "Яйца"],
+        "allergens": [],
         "halal": True, "spicy": True, "diabetic": False, "sport": True,
         "rating_sum": 112.8, "rating_cnt": 24,
         "removable": ["Перец чили", "Чесночный соус", "Томаты"],
@@ -235,7 +235,7 @@ MENU_CATALOG = [
         "base_price": 160, "stock": 6, "prep_min": 3,
         "kcal": 210, "protein": 8, "fat": 10, "carbs": 21,
         "ingredients": ["Тыква", "Сливки", "Морковь", "Овощной бульон", "Сухарики пшеничные", "Имбирь острый"],
-        "allergens": ["Глютен", "Молочное"],
+        "allergens": ["Молочное"],
         "halal": True, "spicy": True, "diabetic": True, "sport": False,
         "rating_sum": 94.5, "rating_cnt": 21,
         "removable": ["Сухарики пшеничные", "Имбирь острый", "Сливки"],
@@ -246,7 +246,7 @@ MENU_CATALOG = [
         "base_price": 164, "stock": 4, "prep_min": 2,
         "kcal": 140, "protein": 4, "fat": 9, "carbs": 11,
         "ingredients": ["Микс салатов", "Томаты черри", "Огурец", "Грецкий орех", "Оливковое масло", "Лимонный сок"],
-        "allergens": ["Орехи"],
+        "allergens": [],
         "halal": True, "spicy": False, "diabetic": True, "sport": True,
         "rating_sum": 84.6, "rating_cnt": 18,
         "removable": ["Грецкий орех", "Лимонный сок"],
@@ -268,7 +268,7 @@ MENU_CATALOG = [
         "base_price": 105, "stock": 9, "prep_min": 1,
         "kcal": 340, "protein": 7, "fat": 13, "carbs": 49,
         "ingredients": ["Пшеничная мука", "Сливочное масло", "Яйцо", "Сахар тростниковый", "Корица", "Сливочная глазурь"],
-        "allergens": ["Глютен", "Молочное", "Яйца"],
+        "allergens": ["Молочное"],
         "halal": True, "spicy": False, "diabetic": False, "sport": False,
         "rating_sum": 119.6, "rating_cnt": 26,
         "removable": ["Сливочная глазурь"],
@@ -290,7 +290,7 @@ MENU_CATALOG = [
         "base_price": 135, "stock": 0, "prep_min": 5,
         "kcal": 310, "protein": 19, "fat": 12, "carbs": 31,
         "ingredients": ["Творог 5%", "Яйцо", "Мука пшеничная", "Сметана", "Ванилин"],
-        "allergens": ["Молочное", "Яйца", "Глютен"],
+        "allergens": ["Молочное"],
         "halal": True, "spicy": False, "diabetic": False, "sport": True,
         "rating_sum": 141.0, "rating_cnt": 30,
         "removable": ["Сметана"],
@@ -299,12 +299,7 @@ MENU_CATALOG = [
 ]
 
 ALLERGEN_KEYWORDS = {
-    "Глютен": ["пшенич", "мука", "хлеб", "макарон", "лаваш", "тортиль", "сухар"],
     "Молочное": ["молок", "сливк", "сливоч", "сыр", "сметан", "творог"],
-    "Яйца": ["яйц"],
-    "Орехи": ["орех"],
-    "Кунжут": ["кунжут"],
-    "Горчица": ["горчич"],
 }
 
 
@@ -373,7 +368,7 @@ def get_current_pair_status(time_str: str) -> str:
     if m < 13 * 60:
         return "Идёт 3 пара (11:30–13:00) · Предзаказ до 13:00 (+5 Б)"
     if m < 13 * 60 + 40:
-        return "🔥 БОЛЬШАЯ ОБЕДЕННАЯ ПЕРЕМЕНА 40 МИН (13:00–13:40) · ГЛАВНЫЙ ПИК"
+        return "Большая обеденная перемена 40 мин (13:00–13:40) · Главный пик"
     if m < 15 * 60 + 10:
         return "Идёт 4 пара (13:40–15:10) · Окно скидок (+6 Б)"
     if m < 15 * 60 + 20:
@@ -894,7 +889,7 @@ def evaluate_balancing_rule(
 
 
 def build_next_week_rules_table(caf_df: pd.DataFrame) -> pd.DataFrame:
-    """Таблица правил разгрузки на 30 ноя – 4 дек 2026 с учётом 8 корпусов и пика после 3-й пары."""
+    """Таблица правил балансировки потоков на следующую неделю (30 ноя – 4 дек 2026)."""
     hm_svc = compute_service_heatmap(caf_df)
 
     rows = []
@@ -902,55 +897,49 @@ def build_next_week_rules_table(caf_df: pd.DataFrame) -> pd.DataFrame:
         day_name = DOW_LABELS[dow]
         peak_12 = float(hm_svc.loc[day_name, "12:00"]) if day_name in hm_svc.index else 6.0
         peak_13 = float(hm_svc.loc[day_name, "13:00"]) if day_name in hm_svc.index else 5.5
+        peak_wait = max(peak_12, peak_13)
 
         rows.append(
             {
                 "Дата и день": label,
-                "Окно (по парам)": "08:00–13:00 (1–3 пара)",
-                "Условие (ЕСЛИ)": "Свободные кассы (< 3 мин), основной поток на парах",
-                "Правило рекомендации (ТО)": "Пряник (+5 Б): «Ранний обед или предзаказ до 13:00 для СЭИ, УрбаС и ИнПИТ — скидка 10–20%»",
-                "Канал / действие": "Зачётка + «Кнут и пряник»",
-                "Ожидаемый эффект": "Сдвиг 15% пика на раннее окно",
+                "Окно": "08:00–12:30 (до пика)",
+                "Условие": "Свободные кассы (очередь < 3 мин)",
+                "Рекомендация (правило)": "Пряник (+5 Б): ранний обед или предзаказ до 13:00 со скидкой 10–20%",
+                "Списания и выручка": "Сдвиг 12–15% потока из пика, +3–5 чек/день",
             }
         )
 
         if dow in (1, 2, 3):
             rule_peak = (
-                "Усиленный режим после 3-й пары (СЭИ + УрбаС + ИнПИТ = 58% потока): "
-                "доп. раздача, предзаказ в Конструкторе до 13:00 (+5 Б) или на 13:50+ (+6 Б), штраф -12 Б за невыкуп"
+                "Открыть доп. кассу; быстрые позиции (суп/салат/сэндвич) перевести в кафе; "
+                "предзаказ на 13:50+ (+6 Б), за невыкуп -12 Б"
             )
-            eff_peak = f"Снижение очереди с {max(peak_12, peak_13):.1f} до ~3.8 мин (-35%)"
+            eff_peak = f"Очередь {peak_wait:.1f} -> ~3.8 мин (-35%), возврат 8–12 чеков"
         elif dow == 0:
-            rule_peak = "Запустить предзаказ на 13:50+, направлять быстрый спрос ИММТ и ИнЭТиП в Кафе у входа"
-            eff_peak = f"Сглаживание пика ({max(peak_12, peak_13):.1f} → 4.1 мин)"
+            rule_peak = "Предзаказ на 13:50+ (+6 Б), направление быстрого спроса в Кафе у входа"
+            eff_peak = f"Очередь {peak_wait:.1f} -> 4.1 мин, удержание 6–9 чеков"
         else:
-            rule_peak = "Очередь умеренная: комбо «Суп + Горячее» по цене столовой для удержания потока"
-            eff_peak = "Удержание 10–15 чеков из кафе"
+            rule_peak = "Умеренная нагрузка: комбо «Суп + Горячее» по цене столовой"
+            eff_peak = "Удержание 10–14 чеков в столовой"
 
         rows.append(
             {
                 "Дата и день": label,
-                "Окно (по парам)": "13:00–13:40 (ПОСЛЕ 3-Й ПАРЫ)",
-                "Условие (ЕСЛИ)": f"Пик после 3-й пары (загрузка 94%, очередь {max(peak_12, peak_13):.1f} мин)",
-                "Правило рекомендации (ТО)": rule_peak,
-                "Канал / действие": "Правила очереди + Конструктор",
-                "Ожидаемый эффект": eff_peak,
+                "Окно": "12:30–13:40 (пик)",
+                "Условие": f"Пиковая нагрузка (очередь {peak_wait:.1f} мин)",
+                "Рекомендация (правило)": rule_peak,
+                "Списания и выручка": eff_peak,
             }
         )
 
-        rule_eve = (
-            "Пятничное окно: скидка 30% с 13:45 до 19:30 (+6 Б «Пряник») для привлечения потока"
-            if dow == 4
-            else "Скидка 25% с 14:00 до 19:30 на «Товар дня» и готовые блюда (+6 Б «Пряник»)"
-        )
+        disc = 30 if dow == 4 else 25
         rows.append(
             {
                 "Дата и день": label,
-                "Окно (по парам)": "13:50–19:30 (4–5 пара и вечер)",
-                "Условие (ЕСЛИ)": "Спад потока после большой перемены",
-                "Правило рекомендации (ТО)": rule_eve,
-                "Канал / действие": "Счастливый час + уведомления",
-                "Ожидаемый эффект": "Ровная загрузка зала во второй половине дня",
+                "Окно": "13:50–15:30 (после пика)",
+                "Условие": "Спад потока, остаток готовых блюд к 15:00",
+                "Рекомендация (правило)": f"Счастливый час: скидка -{disc}% на готовые блюда + 6 Б «Пряник»",
+                "Списания и выручка": "Сокращение списаний на 50–65% (~6–9 порц./день)",
             }
         )
 
@@ -980,38 +969,55 @@ def simulate_student_card_impact(
     offpeak_shift_pct: int,
     avg_card_discount_pct: int,
 ) -> dict:
+    """Расчёт разгрузки пика, сокращения списаний к 15:00 и доп. выручки."""
     n_days = max(1, caf_df["date"].nunique())
-    peak_caf = caf_df[(caf_df["minute_of_day"] >= 12 * 60 + 15) & (caf_df["minute_of_day"] <= 13 * 60 + 40)]
+
+    sp = compute_spillover_analysis(caf_df, adj_df)
+    pk_m = sp["peak_stol_min"]
+    peak_caf = caf_df[(caf_df["minute_of_day"] >= pk_m - 35) & (caf_df["minute_of_day"] <= pk_m + 35)]
     raw_wait = peak_caf["service_minutes"].mean() if not peak_caf.empty else 6.0
     base_peak_wait = 6.0 if pd.isna(raw_wait) or raw_wait <= 0 else float(raw_wait)
 
     effective_shift = (card_adoption_pct / 100.0) * (offpeak_shift_pct / 100.0)
-    new_peak_wait = max(2.1, base_peak_wait * (1.0 - effective_shift * 1.45))
+    new_peak_wait = max(2.0, base_peak_wait * (1.0 - effective_shift * 1.45))
 
     mapped_cafe_dishes = set(map_df["cafe_dish"].unique())
     spillover_adj = adj_df[adj_df["dish"].isin(mapped_cafe_dishes)]
     raw_check = caf_df.groupby("receipt_id")["revenue"].sum().mean() if not caf_df.empty else 160.0
     avg_caf_check = 160.0 if pd.isna(raw_check) else float(raw_check)
-    avg_caf_margin_rate = 0.51
+    avg_unit_price = float(caf_df["unit_price_rub"].mean()) if not caf_df.empty else 150.0
+    avg_food_cost_rate = 0.49
 
     daily_spillover_orders = spillover_adj["receipt_id"].nunique() / n_days
     return_rate = min(0.65, effective_shift * 1.8)
     returned_orders_day = daily_spillover_orders * return_rate
     added_revenue_day = returned_orders_day * avg_caf_check
-    added_gross_profit_day = added_revenue_day * avg_caf_margin_rate
+    added_gross_profit_day = added_revenue_day * (1.0 - avg_food_cost_rate)
+
+    # Прогноз списаний к 15:00 (оценка нераспроданного остатка ~12% дневного объёма)
+    daily_portions = caf_df["quantity"].sum() / n_days if not caf_df.empty else 75.0
+    base_writeoff_day = max(5.0, daily_portions * 0.12)
+    writeoff_cut_share = min(0.75, 0.25 + effective_shift * 1.35)
+    saved_portions_day = base_writeoff_day * writeoff_cut_share
+    saved_writeoff_rub_day = saved_portions_day * avg_unit_price * avg_food_cost_rate
+    happy_hour_rev_day = saved_portions_day * avg_unit_price * 0.75
 
     daily_caf_revenue = caf_df["revenue"].sum() / n_days
-    discounted_revenue_day = daily_caf_revenue * (effective_shift + 0.12 * (card_adoption_pct / 100.0))
+    discounted_revenue_day = daily_caf_revenue * (effective_shift + 0.10 * (card_adoption_pct / 100.0))
     discount_cost_day = discounted_revenue_day * (avg_card_discount_pct / 100.0)
 
     return {
-        "base_peak_wait": round(base_peak_wait, 2),
-        "new_peak_wait": round(new_peak_wait, 2),
+        "base_peak_wait": round(base_peak_wait, 1),
+        "new_peak_wait": round(new_peak_wait, 1),
         "wait_reduction_pct": int(round((1 - new_peak_wait / base_peak_wait) * 100)),
         "returned_orders_day": round(returned_orders_day, 1),
-        "added_revenue_month": int(round(added_revenue_day * 22)),
+        "base_writeoff_day": round(base_writeoff_day, 1),
+        "saved_portions_day": round(saved_portions_day, 1),
+        "writeoff_reduction_pct": int(round(writeoff_cut_share * 100)),
+        "saved_writeoff_month": int(round(saved_writeoff_rub_day * 22)),
+        "added_revenue_month": int(round((added_revenue_day + happy_hour_rev_day) * 22)),
         "discount_budget_month": int(round(discount_cost_day * 22)),
-        "net_effect_month": int(round((added_gross_profit_day - discount_cost_day) * 22)),
+        "net_effect_month": int(round((added_gross_profit_day + saved_writeoff_rub_day - discount_cost_day) * 22)),
         "effective_shift_pct": round(effective_shift * 100, 1),
     }
 
@@ -1082,81 +1088,63 @@ def answer_menu_assistant(
 ) -> str:
     q = question.lower().strip()
     if not q:
-        return "Задайте вопрос о блюдах, составе, аллергенах, калорийности, ценах, расписании пар или баллах «Кнут и пряник»."
+        return "Задайте вопрос про блюда, состав, молочные продукты, халяль, цены, расписание пар или баллы."
 
     in_stock = [m for m in menu_items if m["stock"] > 0]
 
     if any(w in q for w in ["пар", "звонк", "распис"]):
-        lines = ["**Расписание пар СГТУ (08:00–19:30, пик после 3-й пары):**"]
+        lines = ["**Расписание пар СГТУ (08:00–19:30):**"]
         for p in PAIRS_SCHEDULE:
             lines.append(f"- **{p['pair']}**: {p['start']}–{p['end']} (перемена: {p['break']}) — {p['load']}")
         return "\n".join(lines)
 
     if any(w in q for w in ["кнут", "пряник", "балл", "штраф"]):
         return (
-            "**Система «Кнут и пряник»:** базовый старт — 60 баллов. "
-            "**Пряник (+):** обед или предзаказ до 13:00 (+5 Б), предзаказ в Конструкторе (+5 Б), вечернее окно после 13:50 (+6 Б), серия 5 визитов (+15 Б). "
-            "**Кнут (–):** поздняя отмена предзаказа (-8 Б), неубранный поднос (-10 Б), невыкуп (-12 Б), проход без очереди в пик (-15 Б). "
-            "При падении ниже 55 баллов статус «Риск» временно отключает скидку в непик."
+            "**Система «Кнут и пряник»:** старт — 60 баллов. "
+            "**Пряник (+):** обед или предзаказ до 13:00 (+5 Б), после 13:50 (+6 Б), серия 5 визитов (+15 Б). "
+            "**Кнут (-):** поздняя отмена предзаказа (-8 Б), неубранный поднос (-10 Б), невыкуп (-12 Б), обход очереди (-15 Б). "
+            "Ниже 55 баллов скидки ставятся на паузу."
         )
 
     if any(w in q for w in ["очеред", "когда", "пик", "быстр", "ждать"]):
         cafes_txt = ", ".join(f"{k} (~{v} мин)" for k, v in advice["cafe_waits"].items())
         return (
-            f"Сейчас ({current_time}) в Столовой ожидание ~**{advice['wait_stol']} мин**, "
-            f"в соседних точках: {cafes_txt}. Главный пик — **после 3-й пары (13:00–13:40)**. "
-            f"Лучшие окна без очереди и со скидкой: **08:00–12:15** и **13:50–19:30**."
+            f"Сейчас ({current_time}) в столовой ожидание ~**{advice['wait_stol']} мин**, "
+            f"в соседних точках: {cafes_txt}. Главный пик — **13:00–13:40**. "
+            f"Свободные окна со скидкой: **08:00–12:15** и **13:50–19:30**."
         )
 
     filtered = list(in_stock)
     notes = []
 
-    if "без глют" in q or "глютен" in q:
-        filtered = [m for m in filtered if "Глютен" not in m["allergens"]]
-        notes.append("без глютена")
     if "без молок" in q or "лактоз" in q or "молоч" in q:
         filtered = [m for m in filtered if "Молочное" not in m["allergens"]]
-        notes.append("без молочных продуктов")
-    if "без яиц" in q or "яйц" in q:
-        filtered = [m for m in filtered if "Яйца" not in m["allergens"]]
-        notes.append("без яиц")
-    if "без орех" in q or "орех" in q:
-        filtered = [m for m in filtered if "Орехи" not in m["allergens"]]
-        notes.append("без орехов")
+        notes.append("без молочного")
     if "халял" in q:
         filtered = [m for m in filtered if m["halal"]]
         notes.append("халяль")
-    if "диабет" in q or "сахар" in q:
-        filtered = [m for m in filtered if m["diabetic"]]
-        notes.append("для диабетиков")
-    if "спорт" in q or "белк" in q or "протеин" in q:
-        filtered = [m for m in filtered if m["sport"]]
-        filtered.sort(key=lambda x: -x["protein"])
-        notes.append("для спортсменов")
-    if "остр" in q:
-        filtered = [m for m in filtered if m["spicy"]]
-        notes.append("острое")
     if "дешев" in q or "бюджет" in q or "150" in q:
         filtered = [m for m in filtered if m["final_price"] <= 160]
         filtered.sort(key=lambda x: x["final_price"])
         notes.append("до 160 ₽")
     if "калор" in q or "легк" in q or "лёгк" in q:
         filtered.sort(key=lambda x: x["kcal"])
-        notes.append("минимум калорий")
+        notes.append("меньше калорий")
 
     exact = [m for m in menu_items if m["name"].lower() in q]
     if exact:
         m = exact[0]
-        al = ", ".join(m["allergens"]) if m["allergens"] else "нет"
-        st_txt = f"В наличии {m['stock']} шт." if m["stock"] > 0 else "Сейчас нет в наличии"
+        dairy_txt = "содержит молочное" if "Молочное" in m["allergens"] else "без молочного"
+        halal_txt = "халяль" if m["halal"] else "не халяль"
+        st_txt = f"в наличии {m['stock']} шт." if m["stock"] > 0 else "сейчас нет в наличии"
         return (
             f"**{m['name']}** ({m['location']}) — **{m['final_price']} ₽** ({st_txt}). "
-            f"Калорийность: **{m['kcal']} ккал**. "
-            f"Состав: {', '.join(m['ingredients'])}. Аллергены: **{al}**. Время: ~**{m['total_min']} мин**."
+            f"Калорийность: **{m['kcal']} ккал**, {dairy_txt}, {halal_txt}. "
+            f"Состав: {', '.join(m['ingredients'])}. Время: ~**{m['total_min']} мин**."
         )
 
     if not filtered:
-        return "По заданным условиям среди блюд в наличии ничего не найдено. Попробуйте изменить фильтры или Конструктор."
+        return "По заданным условиям среди блюд в наличии ничего не найдено. Попробуйте изменить фильтры."
 
     top = filtered[:4]
     title = f"Подборка ({', '.join(notes)})" if notes else "Рекомендуемые блюда в наличии"
@@ -1331,7 +1319,7 @@ def _init_app_state() -> None:
     if "ui_theme" not in st.session_state:
         st.session_state.ui_theme = "light"
     if "active_role" not in st.session_state:
-        st.session_state.active_role = "student"
+        st.session_state.active_role = "admin"
     if "top_notice" not in st.session_state:
         st.session_state.top_notice = None
     if "active_student_tab" not in st.session_state:
@@ -1385,173 +1373,87 @@ def _render_sidebar_nav(tab_specs: List[Tuple[str, str]], state_key: str) -> str
     return st.session_state[state_key]
 
 
-def _render_carrot_stick_hero(current_time: str) -> None:
-    """Компактный главный блок идеи «Кнут и пряник» в самом начале экрана — умная логистика очередей."""
+def _render_carrot_stick_banner(current_time: str, peak_str: str) -> None:
+    """Короткий блок правил «Кнут и пряник» — показывается на входе и главной вкладке студента."""
     dark = _is_dark()
     cur_m = str_to_min(current_time)
     is_peak_now = 12 * 60 + 30 <= cur_m <= 13 * 60 + 40
 
     logged = st.session_state.get("logged_zachetka")
-    stu = None
-    if logged and logged != "GUEST":
-        stu = next((s for s in st.session_state.students_db if s["zachetka"] == logged), None)
+    stu = next((s for s in st.session_state.students_db if s["zachetka"] == logged), None) if (logged and logged != "GUEST") else None
 
-    if dark:
-        hero_bg = "linear-gradient(135deg, #28201C 0%, #352923 100%)"
-        hero_brd = "#5D4A3F"
-        pill_bg = "#201916"
-        pill_brd = "#4A3B33"
-        txt_main = "#F6EEE7"
-        txt_sub = "#D2C2B6"
-        accent = BRAND_PEACH
-        plus_bg, plus_fg = "#433127", "#F8CBAD"
-        minus_bg, minus_fg = "#4B2924", "#F5A896"
-        route_bg, route_fg = "#3A2E27", "#E9C7AE"
-        bar_track = "#1E1815"
-    else:
-        hero_bg = "linear-gradient(135deg, #FFFBF7 0%, #F4E7DA 100%)"
-        hero_brd = "#DFC3AC"
-        pill_bg = "#FFFFFF"
-        pill_brd = "#E8D7C8"
-        txt_main = "#3B2E28"
-        txt_sub = "#6D5C52"
-        accent = "#9C5F3B"
-        plus_bg, plus_fg = "#F6E2D1", "#7D482A"
-        minus_bg, minus_fg = "#FBE4DF", "#9E3B27"
-        route_bg, route_fg = "#EFE3D7", "#5E4333"
-        bar_track = "#E6D7C9"
-
-    win_badge = (
-        f'<span style="background:{minus_bg};color:{minus_fg};padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;">'
-        f'🔥 Сейчас {current_time} · Пик — выгоднее предзаказ</span>'
-        if is_peak_now
-        else f'<span style="background:{plus_bg};color:{plus_fg};padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;">'
-        f'✨ Сейчас {current_time} · Окно скидок (+5…+6 Б)</span>'
-    )
+    bg = "#28201C" if dark else "#FFFBF7"
+    brd = "#5D4A3F" if dark else "#E2CBB7"
+    card_bg = "#201916" if dark else "#FFFFFF"
+    card_brd = "#4A3B33" if dark else "#EAE0D6"
+    txt = "#F5ECE4" if dark else "#3E322C"
+    sub = "#C8B8AC" if dark else "#6E5E54"
+    plus_bg, plus_fg = ("#433127", "#F8CBAD") if dark else ("#F5E3D3", "#7D482A")
+    minus_bg, minus_fg = ("#4B2924", "#F5A896") if dark else ("#FCE5E0", "#9E3B27")
 
     if stu is not None:
         t_inf = get_student_tier(stu["bonuses"], stu["benefit"], stu["campus_score"])
-        score = int(stu["campus_score"])
-        pct = max(0, min(100, score))
-        bar_fill = ACCENT_RED if score < 55 else f"linear-gradient(90deg, {BRAND_MOCHA} 0%, {BRAND_TERRA} 55%, {BRAND_PEACH} 100%)"
-        right_status = (
-            f'<span style="background:{plus_bg};color:{plus_fg};padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;">'
-            f'Твой рейтинг: {score}/100 · {t_inf["status_short"]}</span>'
-        )
-        footer_html = (
-            f'<div style="margin-top:10px;">'
-            f'<div style="width:100%;height:7px;background:{bar_track};border-radius:999px;overflow:hidden;">'
-            f'<div style="width:{pct}%;height:100%;background:{bar_fill};border-radius:999px;"></div></div>'
-            f'<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:5px;font-size:11.5px;color:{txt_sub};">'
-            f'<span><b>&lt; 55</b> Риск (0%)</span>'
-            f'<span><b>55–69</b> Норма (5–10%)</span>'
-            f'<span><b>70–89</b> Хорошо (до 25%)</span>'
-            f'<span><b>90–100</b> Лидер (до 30%)</span>'
-            f'</div></div>'
-        )
+        status_pill = f"Рейтинг {stu['campus_score']}/100 · {t_inf['status_short']}"
     else:
-        right_status = (
-            f'<span style="background:{route_bg};color:{route_fg};padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;">'
-            f'Старт 60 Б → Скидка до 30%</span>'
-        )
-        footer_html = (
-            f'<div style="margin-top:9px;padding-top:7px;border-top:1px solid {pill_brd};'
-            f'display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:11.5px;color:{txt_sub};">'
-            f'<span><b>Уровни:</b> &lt;55 Риск (скидки на паузе)</span>'
-            f'<span><b>55–69</b> Норма (5–10%)</span>'
-            f'<span><b>70–89</b> Хорошо (до 25%)</span>'
-            f'<span><b>90–100</b> Лидер (до 30%)</span>'
-            f'</div>'
-        )
+        status_pill = "Старт 60 баллов · скидка до 30%"
+
+    time_pill = f"{current_time} — пик, лучше предзаказ" if is_peak_now else f"{current_time} — свободное окно"
 
     st.markdown(
         f"""
-        <div style="
-            background:{hero_bg};
-            border:1.5px solid {hero_brd};
-            border-left:5px solid {BRAND_TERRA};
-            border-radius:16px;
-            padding:14px 18px 12px 18px;
-            margin:2px 0 8px 0;
-            box-shadow:0 6px 20px rgba(42, 30, 24, 0.10);
-        ">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-                <div>
-                    <span style="font-size:18px;font-weight:800;color:{txt_main};letter-spacing:-0.2px;">
-                        ⚖️ Кнут и пряник — умная логистика очередей СГТУ
-                    </span>
-                    <div style="font-size:12.5px;color:{txt_sub};margin-top:1px;">
-                        Управляй своим временем обеда: проходи без очереди, копи рейтинг и плати до 30% меньше.
-                    </div>
-                </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                    {win_badge}
-                    {right_status}
-                </div>
+        <div style="background:{bg};border:1px solid {brd};border-left:4px solid {BRAND_TERRA};
+                    border-radius:14px;padding:12px 16px;margin:4px 0 10px 0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                <span style="font-size:16px;font-weight:800;color:{txt};">
+                    Система «Кнут и пряник» — обед без очереди и со скидкой
+                </span>
+                <span style="font-size:12px;color:{sub};font-weight:600;">
+                    {time_pill} · <b>{status_pill}</b>
+                </span>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px;">
-                <div style="background:{pill_bg};border:1px solid {pill_brd};border-radius:12px;padding:10px 12px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-                        <span style="font-size:13.5px;font-weight:800;color:{txt_main};">🍪 Пряник · Двигай обед</span>
-                        <span style="background:{plus_bg};color:{plus_fg};padding:1px 7px;border-radius:8px;font-size:11.5px;font-weight:800;">+5…+15 Б</span>
-                    </div>
-                    <div style="font-size:12.5px;color:{txt_sub};line-height:1.35;">
-                        Обед/предзаказ <b>до 13:00</b> (+5 Б) или <b>после 13:50</b> (+6 Б) → <b>скидка 10–30%</b> и без очереди.
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:8px;">
+                <div style="background:{card_bg};border:1px solid {card_brd};border-radius:10px;padding:8px 11px;">
+                    <span style="background:{plus_bg};color:{plus_fg};padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;">Пряник: +5…+15 Б</span>
+                    <div style="font-size:12.5px;color:{sub};margin-top:4px;">
+                        Обед или предзаказ до 13:00 и после 13:50 даёт скидку 10–30% и быструю выдачу.
                     </div>
                 </div>
-                <div style="background:{pill_bg};border:1px solid {pill_brd};border-radius:12px;padding:10px 12px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-                        <span style="font-size:13.5px;font-weight:800;color:{txt_main};">⚡ Кнут · Не тормози зал</span>
-                        <span style="background:{minus_bg};color:{minus_fg};padding:1px 7px;border-radius:8px;font-size:11.5px;font-weight:800;">–8…–15 Б</span>
-                    </div>
-                    <div style="font-size:12.5px;color:{txt_sub};line-height:1.35;">
-                        Поздняя отмена, невыкуп предзаказа, неубранный поднос или обход очереди → <b>&lt;55 Б = скидки 0%</b>.
+                <div style="background:{card_bg};border:1px solid {card_brd};border-radius:10px;padding:8px 11px;">
+                    <span style="background:{minus_bg};color:{minus_fg};padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;">Кнут: -8…-15 Б</span>
+                    <div style="font-size:12.5px;color:{sub};margin-top:4px;">
+                        Невыкуп, поздняя отмена или оставленный поднос снижают баллы. Ниже 55 — скидка на паузе.
                     </div>
                 </div>
-                <div style="background:{pill_bg};border:1px solid {pill_brd};border-radius:12px;padding:10px 12px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-                        <span style="font-size:13.5px;font-weight:800;color:{txt_main};">🧭 Логистика потока</span>
-                        <span style="background:{route_bg};color:{route_fg};padding:1px 7px;border-radius:8px;font-size:11.5px;font-weight:800;">Пик 13:00–13:40</span>
-                    </div>
-                    <div style="font-size:12.5px;color:{txt_sub};line-height:1.35;">
-                        <b>До 13:00 / 13:50+</b> — зал свободен (~2 мин). <b>В большую перемену</b> — бери предзаказ в Конструкторе.
+                <div style="background:{card_bg};border:1px solid {card_brd};border-radius:10px;padding:8px 11px;">
+                    <span style="background:{plus_bg};color:{plus_fg};padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;">Пик по данным: ~{peak_str}</span>
+                    <div style="font-size:12.5px;color:{sub};margin-top:4px;">
+                        В пик оформляйте предзаказ в разделе «Заказ», а после 14:00 забирайте готовые блюда со скидкой.
                     </div>
                 </div>
             </div>
-            {footer_html}
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    with st.expander("📜 Подробнее: все правила и журнал баллов «Кнут и пряник»", expanded=False):
+    with st.expander("Все правила и последние события по баллам", expanded=False):
         c_l, c_r = st.columns([1.35, 1])
         with c_l:
             st.markdown("**Критерии начисления и списания:**")
             _render_table(pd.DataFrame(CARROT_STICK_CRITERIA))
         with c_r:
-            st.markdown("**Последние события кампуса:**")
+            st.markdown("**Последние события:**")
             _render_table(pd.DataFrame(st.session_state.carrot_stick_log[:6]))
 
 
 def _render_role_switcher_cards() -> str:
-    """Две крупные кликабельные плашки переключения режимов на главном экране."""
-    cur_role = st.session_state.get("active_role", "student")
+    """Две плашки переключения режимов на главном экране."""
+    cur_role = st.session_state.get("active_role", "admin")
     st.markdown('<div class="sgtu-role-bar">', unsafe_allow_html=True)
     r_left, r_right = st.columns(2)
     with r_left:
         if st.button(
-            "🎓  Студент · Меню, предзаказ и баллы",
-            key="role_card_student",
-            type="primary" if cur_role == "student" else "secondary",
-            use_container_width=True,
-        ):
-            if cur_role != "student":
-                st.session_state.active_role = "student"
-                st.rerun()
-    with r_right:
-        if st.button(
-            "📊  Аналитика · Эффект «Кнута и пряника»",
+            "Для управляющего",
             key="role_card_admin",
             type="primary" if cur_role == "admin" else "secondary",
             use_container_width=True,
@@ -1559,19 +1461,29 @@ def _render_role_switcher_cards() -> str:
             if cur_role != "admin":
                 st.session_state.active_role = "admin"
                 st.rerun()
+    with r_right:
+        if st.button(
+            "Для студента",
+            key="role_card_student",
+            type="primary" if cur_role == "student" else "secondary",
+            use_container_width=True,
+        ):
+            if cur_role != "student":
+                st.session_state.active_role = "student"
+                st.rerun()
     st.markdown("</div>", unsafe_allow_html=True)
-    return st.session_state.get("active_role", "student")
+    return st.session_state.get("active_role", "admin")
 
 
 def _render_theme_toggle_corner() -> None:
-    """Верхняя панель: кликабельное уведомление (слева, закрывается кликом по всей плашке) + кнопка темы (справа)."""
+    """Верхняя панель: кликабельное уведомление слева + переключение темы справа."""
     dark = _is_dark()
     c_left, c_right = st.columns([6.5, 1.5])
     with c_left:
         notice = st.session_state.get("top_notice")
         if notice:
             if st.button(
-                f"🔔 {notice}   ·   (нажмите, чтобы скрыть)",
+                f"{notice}   ·   (нажмите, чтобы скрыть)",
                 key="top_notice_dismiss_btn",
                 type="secondary",
                 use_container_width=True,
@@ -1579,7 +1491,7 @@ def _render_theme_toggle_corner() -> None:
                 st.session_state.top_notice = None
                 st.rerun()
     with c_right:
-        btn_lbl = "☀️ Светлая тема" if dark else "🌙 Тёмная тема"
+        btn_lbl = "Светлая тема" if dark else "Тёмная тема"
         if st.button(btn_lbl, key="global_theme_toggle", use_container_width=True):
             st.session_state.ui_theme = "light" if dark else "dark"
             st.rerun()
@@ -1923,16 +1835,13 @@ def _apply_theme_css() -> None:
 def _highlight_ingredients_html(ingredients: List[str], allergens: List[str]) -> str:
     dark = _is_dark()
     al_bg, al_fg = ("#472424", "#FCA5A5") if dark else ("#FEE2E2", "#B91C1C")
-    sp_bg, sp_fg = ("#47301E", "#FDBA74") if dark else ("#FFEDD5", "#C2410C")
     parts = []
+    has_dairy = "Молочное" in allergens
+    dairy_kws = ALLERGEN_KEYWORDS.get("Молочное", [])
     for ing in ingredients:
         low = ing.lower()
-        is_allergen = any(any(k in low for k in ALLERGEN_KEYWORDS.get(al, [])) for al in allergens)
-        is_spicy_ing = any(k in low for k in ["чили", "халапеньо", "шрирача", "имбир", "остр"])
-        if is_allergen:
-            parts.append(f'<span style="background:{al_bg};color:{al_fg};padding:1px 5px;border-radius:4px;font-weight:600;">⚠ {ing}</span>')
-        elif is_spicy_ing:
-            parts.append(f'<span style="background:{sp_bg};color:{sp_fg};padding:1px 5px;border-radius:4px;font-weight:600;">🌶 {ing}</span>')
+        if has_dairy and any(k in low for k in dairy_kws):
+            parts.append(f'<span style="background:{al_bg};color:{al_fg};padding:1px 6px;border-radius:4px;font-weight:600;">{ing}</span>')
         else:
             parts.append(ing)
     return ", ".join(parts)
@@ -1983,17 +1892,17 @@ def _build_enriched_menu(
 
 
 def _render_pairs_schedule_block(current_time: str) -> None:
-    """Общий блок расписания всех пар СГТУ по времени (08:00–19:30, пик после 3-й пары)."""
-    st.subheader("🕐 Расписание всех пар СГТУ и окон нагрузки (08:00–19:30)")
-    st.info(f"**Сейчас ({current_time}):** {get_current_pair_status(current_time)} · Промежуток 19:30–00:00 исключён из модели.")
+    """Расписание пар СГТУ и окон нагрузки (08:00–19:30)."""
+    st.subheader("Расписание пар СГТУ и окон нагрузки (08:00–19:30)")
+    st.info(f"**Сейчас ({current_time}):** {get_current_pair_status(current_time)}")
     df_pairs = pd.DataFrame(
         [
             {
                 "Пара": p["pair"],
                 "Время пары": f"{p['start']} – {p['end']}",
-                "Перемена после пары": p["break"],
-                "Оценка загруженности": p["load"],
-                "Рекомендация фуд-хаба": p["advice"],
+                "Перемена": p["break"],
+                "Загруженность": p["load"],
+                "Рекомендация": p["advice"],
             }
             for p in PAIRS_SCHEDULE
         ]
@@ -2002,7 +1911,7 @@ def _render_pairs_schedule_block(current_time: str) -> None:
 
 
 def _render_campus_buildings_charts(slots_df: pd.DataFrame, bld_df: pd.DataFrame) -> None:
-    """Две диаграммы: нагрузка по слотам (до 19:30, пик после 3-й пары) и вклад 8 корпусов."""
+    """Две диаграммы: нагрузка по слотам (до 19:30) и вклад 8 корпусов."""
     dark = _is_dark()
     c1, c2 = st.columns(2)
     with c1:
@@ -2055,7 +1964,7 @@ def _render_campus_buildings_charts(slots_df: pd.DataFrame, bld_df: pd.DataFrame
         _render_static_chart(fig_b, 350)
 
 
-def _render_student_login() -> Optional[dict]:
+def _render_student_login(current_time: str, peak_str: str) -> Optional[dict]:
     students = st.session_state.students_db
 
     if st.session_state.logged_zachetka == "GUEST":
@@ -2080,24 +1989,25 @@ def _render_student_login() -> Optional[dict]:
                 return s
         st.session_state.logged_zachetka = None
 
-    st.markdown("### 🎓 Вход в личный кабинет по номеру зачётной книжки")
+    _render_carrot_stick_banner(current_time, peak_str)
+    st.markdown("### Вход по номеру зачётной книжки")
     c1, c2 = st.columns([1.2, 1])
 
     with c1:
         with st.container(border=True):
             st.subheader("Авторизация студента СГТУ")
-            z_input = st.text_input("Введите номер зачётной книжки:", placeholder="Например: 260101")
+            z_input = st.text_input("Номер зачётной книжки:", placeholder="Например: 260101")
             if st.button("Войти по зачётке", type="primary", use_container_width=True):
                 code = z_input.strip()
                 found = next((s for s in students if s["zachetka"] == code), None)
                 if found:
                     st.session_state.logged_zachetka = found["zachetka"]
-                    _notify(f"Добро пожаловать, {found['fio']}!")
+                    _notify(f"Выполнен вход: {found['fio']}")
                     st.rerun()
                 else:
                     st.error("Зачётка не найдена. Проверьте номер или зарегистрируйте новую справа.")
 
-            if st.button("👀 Быстрый просмотр очередей и меню без зачётки", key="guest_login_btn", use_container_width=True):
+            if st.button("Открыть меню и очереди без входа", key="guest_login_btn", use_container_width=True):
                 st.session_state.logged_zachetka = "GUEST"
                 st.rerun()
 
@@ -2111,7 +2021,7 @@ def _render_student_login() -> Optional[dict]:
 
     with c2:
         with st.container(border=True):
-            st.subheader("➕ Регистрация новой зачётки")
+            st.subheader("Регистрация новой зачётки")
             new_z = st.text_input("Новый номер зачётки", value=f"2601{11 + len(students) - len(DEFAULT_STUDENTS):02d}")
             new_fio = st.text_input("ФИО студента", placeholder="Иванов Иван Иванович")
             new_bld = st.selectbox("Корпус обучения:", [b["short"] for b in CAMPUS_BUILDINGS])
@@ -2139,10 +2049,10 @@ def _render_student_login() -> Optional[dict]:
                         }
                     )
                     st.session_state.logged_zachetka = zc
-                    _notify(f"Зачётка № {zc} ({new_bld}) зарегистрирована!")
+                    _notify(f"Зачётка № {zc} ({new_bld}) зарегистрирована")
                     st.rerun()
 
-    with st.expander("📋 Список действующих зачёток по корпусам"):
+    with st.expander("Список действующих зачёток по корпусам"):
         demo_tbl = pd.DataFrame(
             [
                 {"Зачётка": s["zachetka"], "ФИО": s["fio"], "Корпус": s["building"], "Группа": s["group"], "Балл": s["campus_score"], "Бонусы": s["bonuses"]}
@@ -2163,38 +2073,20 @@ def _render_dish_card(item: dict, stu: dict, key_prefix: str, is_guest: bool = F
     sub_col = "#DDD5CE" if dark else "#5A524E"
     meta_col = "#B8AEA6" if dark else BRAND_GREY
 
-    # Бейджи с адаптивными цветами (никаких слепящих белых плашек в тёмной теме)
-    top_badges = []
+    badges = []
     if item["is_fav"] and not is_guest:
-        top_badges.append(f'<span style="background:{BRAND_PEACH};color:#3D3532;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">❤️ Избранное</span>')
+        badges.append(f'<span style="background:{BRAND_PEACH};color:#3D3532;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">Избранное</span>')
     if item["is_day_dish"] and not out_of_stock:
-        top_badges.append(f'<span style="background:{BRAND_DARK};color:{BRAND_PEACH};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">🔥 Товар дня</span>')
-    if item["is_top_week"] and not out_of_stock:
-        tw_bg, tw_fg = ("#3A3430", "#F5EFEA") if dark else ("#EFE7E0", "#5A4E4A")
-        top_badges.append(f'<span style="background:{tw_bg};color:{tw_fg};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">📈 Топ недели ({item["week_sales"]} шт.)</span>')
-    elif item["is_top_month"] and not out_of_stock:
-        tm_bg, tm_fg = ("#3A3430", "#F5EFEA") if dark else ("#E7E2DE", "#5A4E4A")
-        top_badges.append(f'<span style="background:{tm_bg};color:{tm_fg};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">🏆 Топ месяца ({item["month_sales"]} шт.)</span>')
-
-    diet_badges = []
+        badges.append(f'<span style="background:{BRAND_DARK};color:{BRAND_PEACH};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">Товар дня</span>')
     if item["halal"]:
         b_bg, b_fg = ("#3A2F28", "#F2D3B8") if dark else ("#F5ECE4", "#6B4C38")
-        diet_badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 7px;border-radius:6px;font-size:11px;font-weight:600;">☪ Халяль</span>')
-    if item["spicy"]:
-        b_bg, b_fg = ("#47301E", "#FDBA74") if dark else ("#FFEDD5", "#C2410C")
-        diet_badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 7px;border-radius:6px;font-size:11px;font-weight:600;">🌶 Острое</span>')
-    if item["diabetic"]:
-        b_bg, b_fg = ("#382D27", "#E6C7AE") if dark else ("#F3E9DF", "#6A4E3D")
-        diet_badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 7px;border-radius:6px;font-size:11px;font-weight:600;">💙 Для диабетиков</span>')
-    if item["sport"]:
-        b_bg, b_fg = ("#3E312A", "#F8CBAD") if dark else ("#EFE3D6", "#5E4333")
-        diet_badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 7px;border-radius:6px;font-size:11px;font-weight:600;">💪 Для спортсменов</span>')
-    if item["allergens"]:
+        badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;">Халяль</span>')
+    if "Молочное" in item["allergens"]:
         b_bg, b_fg = ("#472424", "#FCA5A5") if dark else ("#FEE2E2", "#B91C1C")
-        diet_badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;">⚠ Аллергены: {", ".join(item["allergens"])}</span>')
+        badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;">Содержит молочное</span>')
     else:
         b_bg, b_fg = ("#362B25", "#E8CBB2") if dark else ("#F3EAE1", "#5C4435")
-        diet_badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 7px;border-radius:6px;font-size:11px;font-weight:600;">✓ Без частых аллергенов</span>')
+        badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;">Без молочного</span>')
 
     if item["disc_pct"] > 0 and not out_of_stock and not is_guest:
         price_col = BRAND_PEACH if dark else BRAND_TERRA
@@ -2205,13 +2097,12 @@ def _render_dish_card(item: dict, stu: dict, key_prefix: str, is_guest: bool = F
 
     if out_of_stock:
         oos_bg, oos_fg, oos_brd = ("#472424", "#FCA5A5", "#7F2D2D") if dark else ("#FEE2E2", "#B91C1C", "#FCA5A5")
-        stock_right_html = f'<span style="background:{oos_bg};color:{oos_fg};padding:4px 10px;border-radius:8px;font-size:12px;font-weight:800;border:1px solid {oos_brd};">НЕТ В НАЛИЧИИ</span>'
+        stock_right_html = f'<span style="background:{oos_bg};color:{oos_fg};padding:4px 10px;border-radius:8px;font-size:12px;font-weight:800;border:1px solid {oos_brd};">Нет в наличии</span>'
     elif dark:
         stock_right_html = f'<span style="background:#383330;color:#F5EFEA;padding:3px 9px;border-radius:8px;font-size:12px;font-weight:600;">В наличии: {item["stock"]} шт.</span>'
     else:
         stock_right_html = f'<span style="background:#F4EFEA;color:#4A4340;padding:3px 9px;border-radius:8px;font-size:12px;font-weight:600;">В наличии: {item["stock"]} шт.</span>'
 
-    stars = "★" * int(round(item["rating"])) + "☆" * (5 - int(round(item["rating"])))
     ing_html = _highlight_ingredients_html(item["ingredients"], item["allergens"])
 
     with st.container(border=True):
@@ -2228,26 +2119,24 @@ def _render_dish_card(item: dict, stu: dict, key_prefix: str, is_guest: bool = F
                         {stock_right_html}
                     </div>
                 </div>
-                <div style="margin:6px 0;display:flex;gap:6px;flex-wrap:wrap;">{''.join(top_badges)}</div>
-                <div style="font-size:13px;color:{sub_col};margin:6px 0;">
+                <div style="margin:6px 0;display:flex;gap:6px;flex-wrap:wrap;">{''.join(badges)}</div>
+                <div style="font-size:13px;color:{sub_col};margin:5px 0;">
                     <b>Состав:</b> {ing_html}
                 </div>
-                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12.5px;color:{meta_col};margin:6px 0;">
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12.5px;color:{meta_col};margin-top:5px;">
                     <span><b>Калорийность:</b> {item['kcal']} ккал</span>
-                    <span><b>⏱ Готовка и выдача:</b> ~{item['total_min']} мин (готовка {item['prep_min']} + очередь {item['queue_min']:.0f})</span>
-                    <span style="color:{BRAND_PEACH if dark else BRAND_TERRA};font-weight:700;">{stars} {item['rating']:.1f}/5 ({item['rating_cnt']})</span>
+                    <span><b>Выдача:</b> ~{item['total_min']} мин (готовка {item['prep_min']} + очередь {item['queue_min']:.0f})</span>
+                    <span style="color:{BRAND_PEACH if dark else BRAND_TERRA};font-weight:700;">Рейтинг {item['rating']:.1f}/5 ({item['rating_cnt']})</span>
                 </div>
-                <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;">{''.join(diet_badges)}</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-        # Для гостя — только просмотр (кнопки избранного, заказа и оценки полностью скрыты)
         if not is_guest:
             a1, a2, a3 = st.columns([1.1, 1.3, 1.2])
             with a1:
-                fav_lbl = "💔 Убрать из избранного" if item["is_fav"] else "❤️ В избранное"
+                fav_lbl = "Убрать из избранного" if item["is_fav"] else "В избранное"
                 if st.button(fav_lbl, key=f"{key_prefix}_fav_{item['name']}", use_container_width=True):
                     if item["name"] in stu["favorites"]:
                         stu["favorites"].remove(item["name"])
@@ -2260,7 +2149,7 @@ def _render_dish_card(item: dict, stu: dict, key_prefix: str, is_guest: bool = F
                 if out_of_stock:
                     st.button("Нет в наличии", key=f"{key_prefix}_add_{item['name']}", disabled=True, use_container_width=True)
                 else:
-                    if st.button("🛒 Добавить в заказ", key=f"{key_prefix}_add_{item['name']}", type="primary", use_container_width=True):
+                    if st.button("Добавить в заказ", key=f"{key_prefix}_add_{item['name']}", type="primary", use_container_width=True):
                         st.session_state.cart.append(
                             {
                                 "name": item["name"], "location": item["location"], "price": item["final_price"],
@@ -2268,10 +2157,10 @@ def _render_dish_card(item: dict, stu: dict, key_prefix: str, is_guest: bool = F
                                 "carbs": item["carbs"], "prep_min": item["total_min"], "removed": [], "addons": [],
                             }
                         )
-                        _notify(f"«{item['name']}» добавлено в Конструктор заказа!")
+                        _notify(f"«{item['name']}» добавлено в раздел «Заказ»")
                         st.rerun()
             with a3:
-                with st.popover("⭐ Оценить (1–5)"):
+                with st.popover("Оценить (1–5)"):
                     rate_key = f"{stu['zachetka']}_{item['name']}"
                     prev_val = st.session_state.user_rated.get(rate_key, 5)
                     new_rate = st.select_slider("Ваша оценка:", options=[1, 2, 3, 4, 5], value=prev_val, key=f"{key_prefix}_sl_{item['name']}")
@@ -2285,12 +2174,15 @@ def _render_dish_card(item: dict, stu: dict, key_prefix: str, is_guest: bool = F
                             stu["campus_score"] = min(100, stu["campus_score"] + 2)
                         st.session_state.menu_ratings[item["name"]] = [r_sum, r_cnt]
                         st.session_state.user_rated[rate_key] = new_rate
-                        _notify(f"Оценка {new_rate}/5 сохранена (+2 Б по системе «Пряник»)!")
+                        _notify(f"Оценка {new_rate}/5 сохранена (+2 Б по системе «Пряник»)")
                         st.rerun()
 
 
 def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time: str) -> None:
-    stu = _render_student_login()
+    sp_live = compute_spillover_analysis(caf_df, adj_df)
+    peak_str = sp_live["peak_stol_str"]
+
+    stu = _render_student_login(current_time, peak_str)
     if stu is None:
         return
 
@@ -2300,209 +2192,184 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
     menu_items, dish_of_day = _build_enriched_menu(caf_df, adj_df, advice, stu)
     slots_df, bld_df = compute_campus_buildings_load()
 
-    h1, h2 = st.columns([4, 1])
-    with h1:
-        if is_guest:
-            st.markdown("### 👀 Гостевой просмотр · Столовая и кафе СГТУ")
-        else:
-            st.markdown(f"### 🪪 Личный кабинет студента · Зачётка № {stu['zachetka']} · Корпус {stu['building']}")
-    with h2:
-        exit_lbl = "🔑 Войти по зачётке" if is_guest else "🚪 Выйти из зачётки"
-        if st.button(exit_lbl, use_container_width=True):
-            st.session_state.logged_zachetka = None
-            st.rerun()
-
-    card_col, kpi_col = st.columns([1.25, 2])
-    with card_col:
-        if is_guest:
-            card_grad = "linear-gradient(135deg, #3A302B 0%, #6B564A 100%)"
-            st.markdown(
-                f"""
-                <div style="
-                    background: {card_grad};
-                    color: #FFFFFF;
-                    border-radius: 18px;
-                    padding: 18px 20px;
-                    box-shadow: 0 10px 24px rgba(30, 28, 27, 0.22);
-                ">
-                    <div style="display:flex; justify-content:space-between; font-size:12px; opacity:0.92;">
-                        <span>ГОСТЕВОЙ РЕЖИМ · СГТУ</span>
-                        <span>ТОЛЬКО ПРОСМОТР</span>
-                    </div>
-                    <div style="font-size:19px; font-weight:700; margin:10px 0 4px 0; color:#FFFFFF;">
-                        Гость кампуса
-                    </div>
-                    <div style="font-size:13px; opacity:0.92; margin-bottom:12px; color:#FFFFFF;">
-                        Доступны меню, расписание пар, тепловые карты, правила и ассистент.
-                    </div>
-                    <div style="border-top:1px solid rgba(255,255,255,0.28); padding-top:10px; font-size:12.5px;">
-                        Заказы, избранное и оценки открываются после входа по зачётке.
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-        else:
-            card_grad = (
-                "linear-gradient(135deg, #7D3324 0%, #A84A32 100%)"
-                if tier_info["status_short"] == "Риск"
-                else "linear-gradient(135deg, #3E2F28 0%, #6F5243 52%, #B87A56 100%)"
-            )
-            st.markdown(
-                f"""
-                <div style="
-                    background: {card_grad};
-                    color: #FFFFFF;
-                    border-radius: 18px;
-                    padding: 18px 20px;
-                    box-shadow: 0 10px 24px rgba(30, 28, 27, 0.22);
-                ">
-                    <div style="display:flex; justify-content:space-between; font-size:12px; opacity:0.92;">
-                        <span>ЗАЧЁТКА СГТУ · {stu['building'].upper()}</span>
-                        <span>{tier_info['tier'].upper()}</span>
-                    </div>
-                    <div style="font-size:19px; font-weight:700; margin:10px 0 4px 0; color:#FFFFFF;">
-                        {stu['fio']}
-                    </div>
-                    <div style="font-size:13px; opacity:0.92; margin-bottom:12px; color:#FFFFFF;">
-                        Зачётка № <b>{stu['zachetka']}</b> · {stu['group']} · {stu['benefit']}
-                    </div>
-                    <div style="display:flex; justify-content:space-between; border-top:1px solid rgba(255,255,255,0.28); padding-top:10px; font-size:13px;">
-                        <span>Рейтинг: <b>{stu['campus_score']}/100</b></span>
-                        <span>Бонусы: <b>{stu['bonuses']} Б</b></span>
-                        <span>Скидка: <b>{advice['discount_now']}%</b></span>
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-    with kpi_col:
-        k1, k2, k3 = st.columns(3)
-        k1.metric("Очередь в Столовой", f"~{advice['wait_stol']} мин", "Пик после 3-й пары" if advice["is_peak"] else "Комфортное окно")
-        if is_guest:
-            k2.metric("Скидка по зачётке", "0%", "Войдите по зачётке")
-            k3.metric("Товар дня", dish_of_day, "Режим просмотра")
-        else:
-            k2.metric("Скидка по зачётке", f"{advice['discount_now']}%", f"Статус: {tier_info['status_short']}")
-            k3.metric("Товар дня", dish_of_day, f"В корзине: {len(st.session_state.cart)} поз.")
-
-        st.caption(f"🕐 **Расписание ({current_time}):** {get_current_pair_status(current_time)}")
-        if is_guest:
-            st.info(
-                f"👀 **Гостевой режим ({current_time}):** ожидание в Столовой ~**{advice['wait_stol']} мин**. "
-                "Войдите по номеру зачётки, чтобы оформлять предзаказы, собирать избранное и получать баллы «Пряник»."
-            )
-        elif advice["is_peak"]:
-            st.warning(
-                f"⏳ **Пик после 3-й пары ({current_time}, очередь ~{advice['wait_stol']} мин).** "
-                f"Оформите предзаказ в Конструкторе **до 13:00 (+5 Б)** или на **13:50+ (+6 Б «Пряник»)** и получите скидку **{tier_info['offpeak_discount_pct']}%**."
-            )
-        elif advice["is_happy_hour"]:
-            st.success(
-                f"🔥 **Счастливый час ({current_time})!** Действует скидка **{advice['discount_now']}%** и **+6 Б** по системе «Кнут и пряник»."
-            )
-        else:
-            st.success(
-                f"✅ **Свободное непиковое окно ({current_time})!** Очередь ~**{advice['wait_stol']} мин**, скидка **{advice['discount_now']}%** и **+5 Б** за обед или предзаказ."
-            )
-
-    with st.container(border=True):
-        st.markdown(f"#### 🚦 Куда пойти прямо сейчас ({current_time})?")
-        stol_note = "Только просмотр" if is_guest else f"Скидка {advice['discount_now']}%"
-        points = [("Столовая", advice["wait_stol"], stol_note)] + [
-            (loc, w, "Соседнее кафе") for loc, w in advice["cafe_waits"].items()
-        ]
-        best_loc = min(points, key=lambda x: x[1])[0] if points else "Столовая"
-
-        if is_guest:
-            p_cols = st.columns(len(points))
-            for col, (p_name, p_wait, p_note) in zip(p_cols, points):
-                badge = "🔴 Пик" if p_wait >= 5.0 else ("🟡 Умеренно" if p_wait >= 3.0 else "🟢 Свободно")
-                fast_tag = " · **✅ Быстрее всех**" if p_name == best_loc else ""
-                col.markdown(f"**{p_name}**{fast_tag} \n{badge} · **~{p_wait:.1f} мин** \n*{p_note}*")
-        else:
-            p_cols = st.columns(len(points) + 1)
-            for col, (p_name, p_wait, p_note) in zip(p_cols[:-1], points):
-                badge = "🔴 Пик" if p_wait >= 5.0 else ("🟡 Умеренно" if p_wait >= 3.0 else "🟢 Свободно")
-                fast_tag = " · **✅ Быстрее всех**" if p_name == best_loc else ""
-                col.markdown(f"**{p_name}**{fast_tag} \n{badge} · **~{p_wait:.1f} мин** \n*{p_note}*")
-
-            with p_cols[-1]:
-                if st.button("🍱 Комбо дня в 1 клик\n(Суп + Горячее)", key="btn_quick_combo", type="primary", use_container_width=True):
-                    soup = next(
-                        (m for m in menu_items if m["location"] == "Столовая" and m["category"] == "Супы" and m["stock"] > 0),
-                        None,
-                    )
-                    hot = next(
-                        (m for m in menu_items if m["location"] == "Столовая" and m["category"] == "Горячее" and m["stock"] > 0),
-                        None,
-                    )
-                    picked = [m for m in (soup, hot) if m is not None]
-                    if not picked:
-                        st.warning("Позиции для комбо дня сейчас закончились.")
-                    else:
-                        for pick in picked:
-                            st.session_state.cart.append(
-                                {
-                                    "name": pick["name"],
-                                    "location": pick["location"],
-                                    "price": pick["final_price"],
-                                    "kcal": pick["kcal"],
-                                    "protein": pick["protein"],
-                                    "fat": pick["fat"],
-                                    "carbs": pick["carbs"],
-                                    "prep_min": pick["total_min"],
-                                    "removed": [],
-                                    "addons": [],
-                                }
-                            )
-                        names_txt = " + ".join(p["name"] for p in picked)
-                        total_p = sum(p["final_price"] for p in picked)
-                        _notify(f"Добавлено: {names_txt} ({total_p} ₽). Перейдите в «Конструктор» для оплаты.")
-                        st.rerun()
-
-    # Активная вкладка управляется из левой боковой панели (позиция не сбрасывается)
-    valid_st_tabs = ["menu", "schedule", "heatmaps", "assistant"] if is_guest else [
-        "menu", "favorites", "builder", "schedule", "heatmaps", "assistant"
+    valid_st_tabs = ["menu", "schedule", "assistant"] if is_guest else [
+        "menu", "favorites", "builder", "schedule", "assistant"
     ]
     active_tab = st.session_state.get("active_student_tab", "menu")
     if active_tab not in valid_st_tabs:
         active_tab = "menu"
         st.session_state.active_student_tab = "menu"
 
+    # Компактная строка статуса студента сверху (на всех вкладках)
+    h1, h2 = st.columns([4.2, 1.2])
+    with h1:
+        if is_guest:
+            st.markdown("### Гостевой просмотр · Столовая и кафе СГТУ")
+        else:
+            st.markdown(f"### {stu['fio']} · Зачётка № {stu['zachetka']} · Корпус {stu['building']}")
+    with h2:
+        exit_lbl = "Войти по зачётке" if is_guest else "Выйти из зачётки"
+        if st.button(exit_lbl, use_container_width=True):
+            st.session_state.logged_zachetka = None
+            st.rerun()
+
+    # Главный обзор («Кнут и пряник», зачётка, KPI, очереди) — только на вкладке «Меню», чтобы не перегружать остальные разделы
     if active_tab == "menu":
+        _render_carrot_stick_banner(current_time, peak_str)
+
+        card_col, kpi_col = st.columns([1.25, 2])
+        with card_col:
+            if is_guest:
+                card_grad = "linear-gradient(135deg, #3A302B 0%, #6B564A 100%)"
+                st.markdown(
+                    f"""
+                    <div style="background:{card_grad};color:#FFFFFF;border-radius:18px;padding:18px 20px;box-shadow:0 10px 24px rgba(30,28,27,0.22);">
+                        <div style="display:flex;justify-content:space-between;font-size:12px;opacity:0.92;">
+                            <span>ГОСТЕВОЙ РЕЖИМ · СГТУ</span>
+                            <span>ТОЛЬКО ПРОСМОТР</span>
+                        </div>
+                        <div style="font-size:19px;font-weight:700;margin:10px 0 4px 0;color:#FFFFFF;">Гость кампуса</div>
+                        <div style="font-size:13px;opacity:0.92;margin-bottom:12px;color:#FFFFFF;">
+                            Доступны меню, расписание пар и ответы на вопросы.
+                        </div>
+                        <div style="border-top:1px solid rgba(255,255,255,0.28);padding-top:10px;font-size:12.5px;">
+                            Заказы, избранное и оценки открываются после входа по зачётке.
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            else:
+                card_grad = (
+                    "linear-gradient(135deg, #7D3324 0%, #A84A32 100%)"
+                    if tier_info["status_short"] == "Риск"
+                    else "linear-gradient(135deg, #3E2F28 0%, #6F5243 52%, #B87A56 100%)"
+                )
+                st.markdown(
+                    f"""
+                    <div style="background:{card_grad};color:#FFFFFF;border-radius:18px;padding:18px 20px;box-shadow:0 10px 24px rgba(30,28,27,0.22);">
+                        <div style="display:flex;justify-content:space-between;font-size:12px;opacity:0.92;">
+                            <span>ЗАЧЁТКА СГТУ · {stu['building'].upper()}</span>
+                            <span>{tier_info['tier'].upper()}</span>
+                        </div>
+                        <div style="font-size:19px;font-weight:700;margin:10px 0 4px 0;color:#FFFFFF;">{stu['fio']}</div>
+                        <div style="font-size:13px;opacity:0.92;margin-bottom:12px;color:#FFFFFF;">
+                            Зачётка № <b>{stu['zachetka']}</b> · {stu['group']} · {stu['benefit']}
+                        </div>
+                        <div style="display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.28);padding-top:10px;font-size:13px;">
+                            <span>Рейтинг: <b>{stu['campus_score']}/100</b></span>
+                            <span>Бонусы: <b>{stu['bonuses']} Б</b></span>
+                            <span>Скидка: <b>{advice['discount_now']}%</b></span>
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+        with kpi_col:
+            k1, k2, k3 = st.columns(3)
+            k1.metric("Очередь в столовой", f"~{advice['wait_stol']} мин", "Пик после 3-й пары" if advice["is_peak"] else "Свободное окно")
+            if is_guest:
+                k2.metric("Скидка по зачётке", "0%", "Войдите по зачётке")
+                k3.metric("Товар дня", dish_of_day, "Режим просмотра")
+            else:
+                k2.metric("Скидка по зачётке", f"{advice['discount_now']}%", f"Статус: {tier_info['status_short']}")
+                k3.metric("Товар дня", dish_of_day, f"В заказе: {len(st.session_state.cart)} поз.")
+
+            st.caption(f"**Расписание ({current_time}):** {get_current_pair_status(current_time)}")
+            if is_guest:
+                st.info(
+                    f"**Гостевой режим ({current_time}):** ожидание в столовой ~**{advice['wait_stol']} мин**. "
+                    "Войдите по номеру зачётки для предзаказов, избранного и скидок."
+                )
+            elif advice["is_peak"]:
+                st.warning(
+                    f"**Пик после 3-й пары ({current_time}, очередь ~{advice['wait_stol']} мин).** "
+                    f"Оформите предзаказ в разделе «Заказ» до 13:00 (+5 Б) или на 13:50+ (+6 Б) со скидкой {tier_info['offpeak_discount_pct']}%."
+                )
+            elif advice["is_happy_hour"]:
+                st.success(
+                    f"**Счастливый час ({current_time}):** скидка **{advice['discount_now']}%** на готовые блюда и **+6 Б** по системе «Кнут и пряник»."
+                )
+            else:
+                st.success(
+                    f"**Свободное окно ({current_time}):** очередь ~**{advice['wait_stol']} мин**, скидка **{advice['discount_now']}%** и **+5 Б** за обед или предзаказ."
+                )
+
         with st.container(border=True):
-            st.subheader("🔎 Поиск и фильтры меню")
+            st.markdown(f"#### Очереди прямо сейчас ({current_time})")
+            stol_note = "Только просмотр" if is_guest else f"Скидка {advice['discount_now']}%"
+            points = [("Столовая", advice["wait_stol"], stol_note)] + [
+                (loc, w, "Соседнее кафе") for loc, w in advice["cafe_waits"].items()
+            ]
+            best_loc = min(points, key=lambda x: x[1])[0] if points else "Столовая"
+
+            if is_guest:
+                p_cols = st.columns(len(points))
+                for col, (p_name, p_wait, p_note) in zip(p_cols, points):
+                    status_w = "Пик" if p_wait >= 5.0 else ("Умеренно" if p_wait >= 3.0 else "Свободно")
+                    fast_tag = " · **Быстрее всех**" if p_name == best_loc else ""
+                    col.markdown(f"**{p_name}**{fast_tag} \n{status_w} · **~{p_wait:.1f} мин** \n*{p_note}*")
+            else:
+                p_cols = st.columns(len(points) + 1)
+                for col, (p_name, p_wait, p_note) in zip(p_cols[:-1], points):
+                    status_w = "Пик" if p_wait >= 5.0 else ("Умеренно" if p_wait >= 3.0 else "Свободно")
+                    fast_tag = " · **Быстрее всех**" if p_name == best_loc else ""
+                    col.markdown(f"**{p_name}**{fast_tag} \n{status_w} · **~{p_wait:.1f} мин** \n*{p_note}*")
+
+                with p_cols[-1]:
+                    if st.button("Комбо дня в 1 клик\n(Суп + Горячее)", key="btn_quick_combo", type="primary", use_container_width=True):
+                        soup = next((m for m in menu_items if m["location"] == "Столовая" and m["category"] == "Супы" and m["stock"] > 0), None)
+                        hot = next((m for m in menu_items if m["location"] == "Столовая" and m["category"] == "Горячее" and m["stock"] > 0), None)
+                        picked = [m for m in (soup, hot) if m is not None]
+                        if not picked:
+                            st.warning("Позиции для комбо дня сейчас закончились.")
+                        else:
+                            for pick in picked:
+                                st.session_state.cart.append(
+                                    {
+                                        "name": pick["name"], "location": pick["location"], "price": pick["final_price"],
+                                        "kcal": pick["kcal"], "protein": pick["protein"], "fat": pick["fat"],
+                                        "carbs": pick["carbs"], "prep_min": pick["total_min"], "removed": [], "addons": [],
+                                    }
+                                )
+                            names_txt = " + ".join(p["name"] for p in picked)
+                            total_p = sum(p["final_price"] for p in picked)
+                            _notify(f"Добавлено: {names_txt} ({total_p} ₽). Перейдите в «Заказ» для оплаты.")
+                            st.rerun()
+
+        with st.container(border=True):
+            st.subheader("Поиск и фильтры меню")
             f1, f2, f3, f4 = st.columns([1.8, 1.1, 1.1, 1.2])
             search_q = f1.text_input("Поиск по названию или составу:", placeholder="курица, борщ, гречка, сыр...")
-            cat_filter = f2.selectbox("Тип блюда:", ["Все", "Горячее", "Супы", "Салаты", "Закуски", "Напитки", "Выпечка"])
-            avail_filter = f3.selectbox("Готовность / наличие:", ["Все (нет в наличии внизу)", "Только в наличии", "Быстро (до 6 мин)"])
+            cat_filter = f2.selectbox("Категория:", ["Все", "Горячее", "Супы", "Салаты", "Закуски", "Напитки", "Выпечка"])
+            avail_filter = f3.selectbox("Наличие:", ["Все (нет в наличии внизу)", "Только в наличии", "Быстро (до 6 мин)"])
             sort_options = (
                 [
-                    "Умная (Товар дня → Популярные)",
+                    "По умолчанию (Товар дня -> Популярные)",
                     "Популярные за неделю",
                     "Популярные за месяц",
                     "Высокий рейтинг",
                     "Сначала дешевле",
-                    "Сначала легче (меньше ккал)",
+                    "Меньше калорий",
                 ]
                 if is_guest
                 else [
-                    "Умная (Избранное → Товар дня → Популярные)",
+                    "По умолчанию (Избранное -> Товар дня -> Популярные)",
                     "Популярные за неделю",
                     "Популярные за месяц",
                     "Высокий рейтинг",
                     "Сначала дешевле",
-                    "Сначала легче (меньше ккал)",
+                    "Меньше калорий",
                 ]
             )
             sort_mode = f4.selectbox("Сортировка:", sort_options)
 
-            g1, g2, g3 = st.columns([1.2, 1.3, 1.5])
-            price_range = g1.slider("Ценовой диапазон (₽):", 80, 260, (80, 260), 10)
-            excl_allergens = g2.multiselect("Исключить аллергены:", ["Глютен", "Молочное", "Яйца", "Орехи", "Кунжут", "Горчица"], placeholder="Выберите аллергены...")
-            diet_tags = g3.multiselect("Особенности питания:", ["Халяль", "Для диабетиков", "Для спортсменов", "Острое", "До 300 ккал"], placeholder="Выберите особенности...")
+            with st.expander("Дополнительные фильтры (цена, без молочного, халяль)", expanded=False):
+                g1, g2, g3 = st.columns([1.6, 1.0, 1.0])
+                price_range = g1.slider("Ценовой диапазон (₽):", 80, 260, (80, 260), 10)
+                no_dairy = g2.checkbox("Без молочного", value=False)
+                only_halal = g3.checkbox("Только халяль", value=False)
 
         filtered = []
         q_low = search_q.lower().strip()
@@ -2518,23 +2385,15 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
             chk_price = m["base_price"] if is_guest else m["final_price"]
             if not (price_range[0] <= chk_price <= price_range[1]):
                 continue
-            if excl_allergens and any(al in m["allergens"] for al in excl_allergens):
+            if no_dairy and "Молочное" in m["allergens"]:
                 continue
-            if "Халяль" in diet_tags and not m["halal"]:
-                continue
-            if "Для диабетиков" in diet_tags and not m["diabetic"]:
-                continue
-            if "Для спортсменов" in diet_tags and not m["sport"]:
-                continue
-            if "Острое" in diet_tags and not m["spicy"]:
-                continue
-            if "До 300 ккал" in diet_tags and m["kcal"] > 300:
+            if only_halal and not m["halal"]:
                 continue
             filtered.append(m)
 
         def _sort_key(x: dict):
             oos = 1 if x["stock"] <= 0 else 0
-            if sort_mode.startswith("Умная"):
+            if sort_mode.startswith("По умолчанию"):
                 return (oos, 0 if (x["is_fav"] and not is_guest) else 1, 0 if x["is_day_dish"] else 1, -x["week_sales"], -x["month_sales"])
             if sort_mode == "Популярные за неделю":
                 return (oos, -x["week_sales"], -x["rating"])
@@ -2547,7 +2406,7 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
             return (oos, x["kcal"], x["final_price"])
 
         filtered.sort(key=_sort_key)
-        caption_note = "режим просмотра — вход по зачётке открывает заказы, избранное и оценки" if is_guest else "наверху — избранные и «Товар дня», отсутствующие — внизу списка"
+        caption_note = "режим просмотра — вход по зачётке открывает заказы, избранное и оценки" if is_guest else "наверху — избранные и «Товар дня», отсутствующие — внизу"
         st.caption(f"Найдено блюд: **{len(filtered)}** ({caption_note}).")
         if not filtered:
             st.info("По выбранным фильтрам блюд не найдено.")
@@ -2559,146 +2418,185 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
         fav_items = [m for m in menu_items if m["is_fav"]]
         fav_items.sort(key=lambda x: (1 if x["stock"] <= 0 else 0, -x["week_sales"]))
         if not fav_items:
-            st.info("Список Избранного пуст. Нажмите «❤️ В избранное» на любом блюде.")
+            st.info("Список Избранного пуст. Нажмите «В избранное» на любом блюде в меню.")
         else:
             for item in fav_items:
                 _render_dish_card(item, stu, "fav", is_guest=False)
 
     elif active_tab == "builder" and not is_guest:
-        if True:
-            c_build, c_cart = st.columns([1.25, 1])
-            with c_build:
-                with st.container(border=True):
-                    st.subheader("🛠️ Конструктор блюда (изменение состава)")
-                    avail_items = [m for m in menu_items if m["stock"] > 0]
-                    if not avail_items:
-                        st.warning("Нет блюд в наличии.")
-                    else:
-                        sel_name = st.selectbox("Выберите блюдо:", [m["name"] for m in avail_items])
-                        chosen = next(m for m in avail_items if m["name"] == sel_name)
-                        rem_opts = st.multiselect("Убрать из состава:", chosen["removable"], placeholder="Выберите, что убрать...")
-                        sel_addons = st.multiselect(
-                            "Добавить в блюдо:",
-                            list(chosen["addons"].keys()),
-                            format_func=lambda a: f"{a} (+{chosen['addons'][a][0]} ₽, +{chosen['addons'][a][1]} ккал)",
-                            placeholder="Выберите добавки...",
+        c_build, c_cart = st.columns([1.25, 1])
+        with c_build:
+            with st.container(border=True):
+                st.subheader("Сборка блюда (изменение состава)")
+                avail_items = [m for m in menu_items if m["stock"] > 0]
+                if not avail_items:
+                    st.warning("Нет блюд в наличии.")
+                else:
+                    sel_name = st.selectbox("Выберите блюдо:", [m["name"] for m in avail_items])
+                    chosen = next(m for m in avail_items if m["name"] == sel_name)
+                    rem_opts = st.multiselect("Убрать из состава:", chosen["removable"], placeholder="Выберите, что убрать...")
+                    sel_addons = st.multiselect(
+                        "Добавить в блюдо:",
+                        list(chosen["addons"].keys()),
+                        format_func=lambda a: f"{a} (+{chosen['addons'][a][0]} ₽, +{chosen['addons'][a][1]} ккал)",
+                        placeholder="Выберите добавки...",
+                    )
+                    add_p = sum(chosen["addons"][a][0] for a in sel_addons)
+                    add_k = sum(chosen["addons"][a][1] for a in sel_addons)
+                    add_pr = sum(chosen["addons"][a][2] for a in sel_addons)
+                    add_f = sum(chosen["addons"][a][3] for a in sel_addons)
+                    add_c = sum(chosen["addons"][a][4] for a in sel_addons)
+                    st.info(
+                        f"**Итог:** **{chosen['final_price'] + add_p} ₽** · "
+                        f"Калорийность: **{chosen['kcal'] + add_k} ккал** · "
+                        f"~**{chosen['total_min'] + (1 if sel_addons else 0)} мин**"
+                    )
+                    if st.button("Добавить в корзину", type="primary", use_container_width=True):
+                        st.session_state.cart.append(
+                            {
+                                "name": chosen["name"], "location": chosen["location"],
+                                "price": chosen["final_price"] + add_p, "kcal": chosen["kcal"] + add_k,
+                                "protein": chosen["protein"] + add_pr, "fat": chosen["fat"] + add_f,
+                                "carbs": chosen["carbs"] + add_c, "prep_min": chosen["total_min"] + (1 if sel_addons else 0),
+                                "removed": rem_opts, "addons": sel_addons,
+                            }
                         )
-                        add_p = sum(chosen["addons"][a][0] for a in sel_addons)
-                        add_k = sum(chosen["addons"][a][1] for a in sel_addons)
-                        add_pr = sum(chosen["addons"][a][2] for a in sel_addons)
-                        add_f = sum(chosen["addons"][a][3] for a in sel_addons)
-                        add_c = sum(chosen["addons"][a][4] for a in sel_addons)
-                        st.info(
-                            f"**Итог:** **{chosen['final_price'] + add_p} ₽** · "
-                            f"Калорийность: **{chosen['kcal'] + add_k} ккал** · "
-                            f"~**{chosen['total_min'] + (1 if sel_addons else 0)} мин**"
-                        )
-                        if st.button("➕ Добавить в корзину", type="primary", use_container_width=True):
-                            st.session_state.cart.append(
-                                {
-                                    "name": chosen["name"], "location": chosen["location"],
-                                    "price": chosen["final_price"] + add_p, "kcal": chosen["kcal"] + add_k,
-                                    "protein": chosen["protein"] + add_pr, "fat": chosen["fat"] + add_f,
-                                    "carbs": chosen["carbs"] + add_c, "prep_min": chosen["total_min"] + (1 if sel_addons else 0),
-                                    "removed": rem_opts, "addons": sel_addons,
-                                }
-                            )
-                            _notify(f"«{chosen['name']}» добавлено в корзину!")
+                        _notify(f"«{chosen['name']}» добавлено в корзину")
+                        st.rerun()
+
+        with c_cart:
+            with st.container(border=True):
+                st.subheader("Корзина и оплата по зачётке")
+                if not st.session_state.cart:
+                    st.info("Корзина пуста.")
+                else:
+                    total_sum = sum(c["price"] for c in st.session_state.cart)
+                    total_kcal = sum(c["kcal"] for c in st.session_state.cart)
+                    max_wait = max(c["prep_min"] for c in st.session_state.cart)
+                    for idx, ci in enumerate(st.session_state.cart):
+                        mods = []
+                        if ci["removed"]:
+                            mods.append(f"без: {', '.join(ci['removed'])}")
+                        if ci["addons"]:
+                            mods.append(f"+ {', '.join(ci['addons'])}")
+                        mod_str = f" ({'; '.join(mods)})" if mods else ""
+                        r_l, r_r = st.columns([4, 1])
+                        r_l.markdown(f"**{idx + 1}. {ci['name']}**{mod_str} — **{ci['price']} ₽**")
+                        if r_r.button("Удалить", key=f"del_cart_{idx}"):
+                            removed_item = st.session_state.cart.pop(idx)
+                            _notify(f"«{removed_item['name']}» удалено из корзины")
                             st.rerun()
+                    st.divider()
+                    pickup_slot = st.selectbox(
+                        "Окно получения заказа:",
+                        [
+                            f"Сейчас ({current_time}, ~{max_wait} мин)",
+                            "Предзаказ до 13:00 (+5 Б «Пряник»)",
+                            "Предзаказ до 3-й пары: 11:15 (+5 Б «Пряник»)",
+                            "Предзаказ после 4-й пары: 14:05 (скидка, +6 Б «Пряник»)",
+                        ],
+                    )
+                    st.radio("Способ оплаты:", ["СБП / Карта Мир", "Зачётная карта + бонусы"], horizontal=True)
+                    max_b = min(stu["bonuses"], int(total_sum * 0.30))
+                    use_b = st.slider("Списать бонусы (до 30%):", 0, max_b, 0, 5) if max_b >= 5 else 0
+                    to_pay = max(0, total_sum - use_b)
+                    st.markdown(f"**К оплате:** **{to_pay} ₽** ({total_kcal} ккал)")
 
-            with c_cart:
-                with st.container(border=True):
-                    st.subheader("💳 Корзина и оплата по зачётке")
-                    if not st.session_state.cart:
-                        st.info("Корзина пуста.")
-                    else:
-                        total_sum = sum(c["price"] for c in st.session_state.cart)
-                        total_kcal = sum(c["kcal"] for c in st.session_state.cart)
-                        max_wait = max(c["prep_min"] for c in st.session_state.cart)
-                        for idx, ci in enumerate(st.session_state.cart):
-                            mods = []
-                            if ci["removed"]:
-                                mods.append(f"без: {', '.join(ci['removed'])}")
-                            if ci["addons"]:
-                                mods.append(f"+ {', '.join(ci['addons'])}")
-                            mod_str = f" ({'; '.join(mods)})" if mods else ""
-                            r_l, r_r = st.columns([4, 1])
-                            r_l.markdown(f"**{idx + 1}. {ci['name']}**{mod_str} — **{ci['price']} ₽**")
-                            if r_r.button("✕", key=f"del_cart_{idx}"):
-                                removed_item = st.session_state.cart.pop(idx)
-                                _notify(f"«{removed_item['name']}» удалено из корзины")
-                                st.rerun()
-                        st.divider()
-                        pickup_slot = st.selectbox(
-                            "Окно получения заказа:",
-                            [
-                                f"Сейчас ({current_time}, ~{max_wait} мин)",
-                                "Предзаказ до 13:00 (утреннее окно, +5 Б «Пряник»)",
-                                "Предзаказ до 3-й пары: 11:15 (непик, +5 Б «Пряник»)",
-                                "Предзаказ после 4-й пары: 14:05 (непик, скидка, +6 Б «Пряник»)",
-                            ],
+                    if st.button("Оплатить и оформить заказ", type="primary", use_container_width=True):
+                        for ci in st.session_state.cart:
+                            if st.session_state.menu_stock.get(ci["name"], 0) > 0:
+                                st.session_state.menu_stock[ci["name"]] -= 1
+
+                        cur_m = str_to_min(current_time)
+                        is_preorder = "Предзаказ" in pickup_slot
+                        is_before_13 = ("до 13:00" in pickup_slot) or ("11:15" in pickup_slot) or (cur_m < 13 * 60)
+
+                        if "14:05" in pickup_slot:
+                            score_add = 6
+                            event_lbl = "П-2/П-3: Предзаказ на 14:05"
+                        elif is_preorder or is_before_13:
+                            score_add = 5
+                            event_lbl = "П-1/П-3: Предзаказ / обед до 13:00"
+                        else:
+                            score_add = 2
+                            event_lbl = "Обычный заказ"
+
+                        is_rewarded = is_preorder or is_before_13 or advice["is_offpeak"]
+                        earned_pts = tier_info["points_per_offpeak"] if is_rewarded else 5
+                        stu["bonuses"] = max(0, stu["bonuses"] - use_b) + earned_pts
+                        stu["campus_score"] = min(100, stu["campus_score"] + score_add)
+                        stu["last_reason"] = f"+{score_add} Б (Пряник): {event_lbl}"
+                        if is_rewarded:
+                            stu["offpeak_visits"] += 1
+
+                        order_num = f"ЗК-{101 + len(st.session_state.orders_history)}"
+                        st.session_state.orders_history.insert(
+                            0, {"Заказ": order_num, "Зачётка": stu["zachetka"], "Корпус": stu["building"], "Получение": pickup_slot, "Оплачено (₽)": to_pay, "Пряник": f"+{score_add} Б"}
                         )
-                        pay_method = st.radio("Способ оплаты:", ["СБП / Карта Мир", "Зачётная карта + бонусы"], horizontal=True)
-                        max_b = min(stu["bonuses"], int(total_sum * 0.30))
-                        use_b = st.slider("Списать бонусы (до 30%):", 0, max_b, 0, 5) if max_b >= 5 else 0
-                        to_pay = max(0, total_sum - use_b)
-                        st.markdown(f"**К оплате:** **{to_pay} ₽** ({total_kcal} ккал)")
+                        st.session_state.carrot_stick_log.insert(
+                            0, {"Время": current_time, "Зачётка": stu["zachetka"], "Корпус": stu["building"], "Студент": stu["fio"], "Событие": f"{event_lbl} ({order_num})", "Баллы": f"+{score_add} Б"}
+                        )
+                        st.session_state.cart = []
+                        _notify(f"Заказ {order_num} оформлен. Начислено +{score_add} Б («Пряник») и +{earned_pts} бонусов.")
+                        st.rerun()
 
-                        if st.button("✅ Оплатить и оформить заказ", type="primary", use_container_width=True):
-                            for ci in st.session_state.cart:
-                                if st.session_state.menu_stock.get(ci["name"], 0) > 0:
-                                    st.session_state.menu_stock[ci["name"]] -= 1
-
-                            cur_m = str_to_min(current_time)
-                            is_preorder = "Предзаказ" in pickup_slot
-                            is_before_13 = ("до 13:00" in pickup_slot) or ("11:15" in pickup_slot) or (cur_m < 13 * 60)
-
-                            if "14:05" in pickup_slot:
-                                score_add = 6
-                                event_lbl = "П-2/П-3: Предзаказ на 14:05"
-                            elif is_preorder or is_before_13:
-                                score_add = 5
-                                event_lbl = "П-1/П-3: Предзаказ / обед до 13:00"
-                            else:
-                                score_add = 2
-                                event_lbl = "Обычный заказ"
-
-                            is_rewarded = is_preorder or is_before_13 or advice["is_offpeak"]
-                            earned_pts = tier_info["points_per_offpeak"] if is_rewarded else 5
-                            stu["bonuses"] = max(0, stu["bonuses"] - use_b) + earned_pts
-                            stu["campus_score"] = min(100, stu["campus_score"] + score_add)
-                            stu["last_reason"] = f"+{score_add} Б (Пряник): {event_lbl}"
-                            if is_rewarded:
-                                stu["offpeak_visits"] += 1
-
-                            order_num = f"ЗК-{101 + len(st.session_state.orders_history)}"
-                            st.session_state.orders_history.insert(
-                                0, {"Заказ": order_num, "Зачётка": stu["zachetka"], "Корпус": stu["building"], "Получение": pickup_slot, "Оплачено (₽)": to_pay, "Пряник": f"+{score_add} Б"}
-                            )
-                            st.session_state.carrot_stick_log.insert(
-                                0, {"Время": current_time, "Зачётка": stu["zachetka"], "Корпус": stu["building"], "Студент": stu["fio"], "Событие": f"{event_lbl} ({order_num})", "Баллы": f"+{score_add} Б"}
-                            )
-                            st.session_state.cart = []
-                            _notify(f"Заказ {order_num} оформлен! Начислено +{score_add} Б («Пряник») и +{earned_pts} бонусов.")
-                            st.rerun()
-
-                    if st.session_state.orders_history:
-                        st.markdown("**Последние заказы:**")
-                        _render_table(pd.DataFrame(st.session_state.orders_history[:5]))
+                if st.session_state.orders_history:
+                    st.markdown("**Последние заказы:**")
+                    _render_table(pd.DataFrame(st.session_state.orders_history[:5]))
 
     elif active_tab == "schedule":
         with st.container(border=True):
             _render_pairs_schedule_block(current_time)
         with st.container(border=True):
-            st.subheader("🏫 Загруженность по 8 корпусам СГТУ и парам (08:00–19:30)")
+            st.subheader("Загруженность по 8 корпусам СГТУ (08:00–19:30)")
             _render_campus_buildings_charts(slots_df, bld_df)
             st.markdown("**Сводная оценка по 8 корпусам СГТУ:**")
             _render_table(bld_df.drop(columns=["Кратко"]))
-        with st.container(border=True):
-            st.subheader("📅 Правила разгрузки на следующую неделю (30 ноя – 4 дек 2026)")
-            _render_table(build_next_week_rules_table(caf_df))
 
-    elif active_tab == "heatmaps":
+    elif active_tab == "assistant":
+        with st.container(border=True):
+            st.subheader("Вопросы по меню, парам и баллам")
+            q_cols = st.columns(4)
+            preset_q = ""
+            if q_cols[0].button("Расписание пар?", use_container_width=True):
+                preset_q = "Покажи расписание пар"
+            if q_cols[1].button("Кнут и пряник?", use_container_width=True):
+                preset_q = "Как работает система кнут и пряник?"
+            if q_cols[2].button("Без молочного?", use_container_width=True):
+                preset_q = "Что есть без молочного?"
+            if q_cols[3].button("Халяль?", use_container_width=True):
+                preset_q = "Что есть халяль?"
+            user_q = st.text_input("Ваш вопрос:", value=preset_q, placeholder="Спросите про состав, молочное, халяль, цены, пары или баллы...")
+            if user_q:
+                st.success(answer_menu_assistant(user_q, menu_items, advice, current_time))
+
+
+def render_admin_view(
+    caf_df: pd.DataFrame,
+    adj_df: pd.DataFrame,
+    map_df: pd.DataFrame,
+    _current_time: str,
+) -> None:
+    """Дашборд управляющего — 3 вкладки строго по структуре кейса №2."""
+    sp = compute_spillover_analysis(caf_df, adj_df)
+    sub_kpi = compute_substitution_analysis(caf_df, adj_df, map_df)
+    sim_base = simulate_student_card_impact(caf_df, adj_df, map_df, 75, 35, 12)
+
+    total_outflow = int(sub_kpi["Ушло в кафе (аналог)"].sum()) if not sub_kpi.empty else 0
+    avg_overpay = int(round(sub_kpi["Переплата студента (₽)"].mean())) if not sub_kpi.empty else 0
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Очередь в пик столовой", f"~{sp['max_wait_val']:.1f} мин", f"Пик чеков: {sp['peak_stol_str']}")
+    k2.metric("Лаг перелива в кафе", f"+{sp['best_lag_all']} мин", f"Корреляция r = {sp['best_r_all']:.2f}")
+    k3.metric("Переток в кафе (аналоги)", f"{total_outflow} порц.", f"Переплата ~{avg_overpay} ₽")
+    k4.metric("Сокращение списаний к 15:00", f"-{sim_base['writeoff_reduction_pct']}%", f"~{sim_base['saved_portions_day']} порц./день")
+
+    active_adm = st.session_state.get("active_admin_tab", "lag")
+    if active_adm not in ("lag", "sub", "rules"):
+        active_adm = "lag"
+        st.session_state.active_admin_tab = "lag"
+
+    if active_adm == "lag":
         dark = _is_dark()
         hm_scale = (
             ["#231C19", "#4A362C", "#855A42", "#C78B65", "#F8CBAD"]
@@ -2711,96 +2609,43 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
             else ["#FAF5EF", "#F8CBAD", "#D4845E", "#9C3F2B"]
         )
         all_tx = pd.concat([caf_df.drop(columns=["service_minutes"], errors="ignore"), adj_df], ignore_index=True)
+
         with st.container(border=True):
-            st.subheader("🔥 Тепловые карты загруженности точек кампуса")
+            st.subheader("Загруженность столовой и кафе по часам")
             metric = st.radio(
-                "Метрика загруженности (в среднем за рабочий день):",
+                "Показатель (в среднем за рабочий день):",
                 ["Чеки/час", "Позиции/час"],
                 horizontal=True,
-                key="student_hm_metric",
+                key="adm_hm_metric",
             )
             heatmaps = compute_heatmaps(all_tx, metric)
-            locs = list(heatmaps.keys())
-            hm_cols = st.columns(len(locs))
-            for col, loc in zip(hm_cols, locs):
+            hm_cols = st.columns(len(heatmaps))
+            for col, (loc, piv) in zip(hm_cols, heatmaps.items()):
                 with col:
                     fig = px.imshow(
-                        heatmaps[loc],
+                        piv,
                         text_auto=".1f",
                         color_continuous_scale=hm_scale,
                         aspect="auto",
                         labels=dict(x="Час", y="", color=metric),
                     )
                     fig.update_layout(title=loc)
-                    _render_static_chart(fig, 310)
+                    _render_static_chart(fig, 285)
+
+            with st.expander("Среднее время ожидания в столовой по часам (мин)", expanded=False):
+                hm_svc = compute_service_heatmap(caf_df)
+                fig_svc = px.imshow(
+                    hm_svc,
+                    text_auto=".1f",
+                    color_continuous_scale=svc_scale,
+                    aspect="auto",
+                    labels=dict(x="Час", y="", color="Мин."),
+                )
+                fig_svc.update_layout(title="Время обслуживания в столовой (мин)")
+                _render_static_chart(fig_svc, 250)
 
         with st.container(border=True):
-            st.subheader("⏱️ Ожидание в очереди Столовой по часам (мин)")
-            hm_svc = compute_service_heatmap(caf_df)
-            fig_svc = px.imshow(
-                hm_svc,
-                text_auto=".1f",
-                color_continuous_scale=svc_scale,
-                aspect="auto",
-                labels=dict(x="Час", y="", color="Мин."),
-            )
-            fig_svc.update_layout(title="Среднее время обслуживания в Столовой (пик — 13:00)")
-            _render_static_chart(fig_svc, 285)
-
-    elif active_tab == "assistant":
-        with st.container(border=True):
-            st.subheader("🤖 Ассистент по меню, расписанию пар и баллам")
-            q_cols = st.columns(4)
-            preset_q = ""
-            if q_cols[0].button("Расписание пар?", use_container_width=True):
-                preset_q = "Покажи расписание пар"
-            if q_cols[1].button("Кнут и пряник?", use_container_width=True):
-                preset_q = "Как работает система кнут и пряник?"
-            if q_cols[2].button("Без глютена?", use_container_width=True):
-                preset_q = "Что есть без глютена?"
-            if q_cols[3].button("Для спортсменов?", use_container_width=True):
-                preset_q = "Что для спортсменов?"
-            user_q = st.text_input("Ваш вопрос ассистенту:", value=preset_q, placeholder="Спросите про состав, калорийность, аллергены, пары или баллы...")
-            if user_q:
-                st.success(answer_menu_assistant(user_q, menu_items, advice, current_time))
-
-
-def render_admin_view(
-    caf_df: pd.DataFrame,
-    adj_df: pd.DataFrame,
-    map_df: pd.DataFrame,
-    _current_time: str,
-) -> None:
-    """Режим «Глубокая аналитика» — 3 чистые вкладки (остальные разделы перенесены к студенту)."""
-    st.markdown("### 📊 Глубокая аналитика · Логистика потоков и эффект «Кнута и пряника»")
-
-    sp = compute_spillover_analysis(caf_df, adj_df)
-    slots_df, _bld_df = compute_campus_buildings_load()
-
-    peak_slot_row = slots_df.loc[slots_df["Всего (чел.)"].idxmax()]
-    day_slots = slots_df.iloc[:6]
-    best_slot_row = day_slots.loc[day_slots["Всего (чел.)"].idxmin()]
-
-    sub_kpi = compute_substitution_analysis(caf_df, adj_df, map_df)
-    total_outflow = int(sub_kpi["Ушло в кафе (аналог)"].sum()) if not sub_kpi.empty else 0
-    avg_overpay = int(round(sub_kpi["Переплата студента (₽)"].mean())) if not sub_kpi.empty else 0
-
-    k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Очередь в пик (13:00–13:40)", f"~{sp['max_wait_val']:.1f} мин", f"Пик чеков: {sp['peak_stol_str']}")
-    k2.metric("Лаг перелива в кафе", f"+{sp['best_lag_all']} мин", f"Корреляция r = {sp['best_r_all']:.3f}")
-    k3.metric("Ушло в кафе (аналоги)", f"{total_outflow} порц.", f"Переплата ~{avg_overpay} ₽/блюдо")
-    k4.metric("Пик нагрузки 8 корпусов", f"{int(peak_slot_row['Всего (чел.)'])} чел.", f"Загрузка {int(round(peak_slot_row['Загрузка (%)']))}% · Лучшее окно: {best_slot_row['Временной слот']}")
-
-    # Активная вкладка аналитики выбирается из левой боковой панели
-    active_adm = st.session_state.get("active_admin_tab", "lag")
-    if active_adm not in ("lag", "sub", "rules"):
-        active_adm = "lag"
-        st.session_state.active_admin_tab = "lag"
-
-    if active_adm == "lag":
-        with st.container(border=True):
-            st.subheader("Потоки чеков: Столовая и соседние кафе (шаг 5 мин, пик после 3-й пары)")
-            dark = _is_dark()
+            st.subheader("Сравнение потоков и эффект перелива (шаг 5 мин)")
             sdf = sp["series_df"]
             fig_lag = go.Figure()
             stol_line_c = BRAND_PEACH if dark else BRAND_TERRA
@@ -2835,7 +2680,7 @@ def render_admin_view(
                 line_dash="dash",
                 line_width=1.6,
                 line_color=stol_line_c,
-                annotation_text=f"Пик Столовой: {sp['peak_stol_str']}",
+                annotation_text=f"Пик столовой: {sp['peak_stol_str']}",
                 annotation_position="top left",
             )
             fig_lag.add_vline(
@@ -2848,19 +2693,18 @@ def render_admin_view(
             )
             _apply_time_xaxis(fig_lag)
             fig_lag.update_yaxes(title="Среднее чеков / 5 мин")
-            _render_static_chart(fig_lag, 360)
+            _render_static_chart(fig_lag, 340)
 
             st.warning(
-                f"**Эффект перелива после 3-й пары:** пик столовой приходится на **{sp['peak_stol_str']}**, "
-                f"после чего волна ушедших студентов накрывает соседние кафе с суммарным лагом **+{sp['best_lag_all']} мин** "
-                f"(корреляция **{sp['best_r_all']:.3f}**)."
+                f"**Вывод по данным:** пик столовой приходится на **{sp['peak_stol_str']}**, "
+                f"после чего волна спроса переходит в соседние кафе с лагом **+{sp['best_lag_all']} мин** "
+                f"(корреляция **r = {sp['best_r_all']:.3f}**)."
             )
 
         c1, c2 = st.columns([1.2, 1])
         with c1:
             with st.container(border=True):
-                st.subheader("Кросс-корреляция (Столовая → Оба кафе)")
-                dark = _is_dark()
+                st.subheader("Кросс-корреляция (Столовая -> Кафе)")
                 cc_line = BRAND_PEACH if dark else BRAND_TERRA
                 cc_fill = "rgba(248, 203, 173, 0.18)" if dark else "rgba(184, 122, 86, 0.20)"
                 cdf = sp["corr_df"]
@@ -2885,20 +2729,16 @@ def render_admin_view(
                 )
                 fig_cc.update_xaxes(title="Лаг (мин)")
                 fig_cc.update_yaxes(title="Корреляция r")
-                _render_static_chart(fig_cc, 290)
+                _render_static_chart(fig_cc, 280)
         with c2:
             with st.container(border=True):
-                st.subheader("Разбивка лага по каждой точке")
+                st.subheader("Лаг по каждой точке")
                 _render_table(sp["per_cafe_df"])
 
     elif active_adm == "sub":
         with st.container(border=True):
-            st.subheader("Таблица соответствия блюд столовой и соседних кафе")
-            _render_table(map_df.rename(columns={"cafeteria_dish": "Блюдо в столовой", "cafe_dish": "Аналог в соседних кафе"}))
+            st.subheader("Топ блюд-заместителей и переток спроса")
             sub_df = compute_substitution_analysis(caf_df, adj_df, map_df)
-            st.subheader("Переток спроса и переплата студентов в соседних кафе")
-            _render_table(sub_df)
-
             if not sub_df.empty:
                 dark = _is_dark()
                 c1, c2 = st.columns(2)
@@ -2913,7 +2753,7 @@ def render_admin_view(
                     bar_c = [sub_ramp[min(len(sub_ramp) - 1, i)] for i in range(len(top_sub))]
                     fig_top = go.Figure(
                         go.Bar(
-                            y=top_sub["Аналог в кафе"] + " ← " + top_sub["Блюдо столовой"],
+                            y=top_sub["Аналог в кафе"] + " <- " + top_sub["Блюдо столовой"],
                             x=top_sub["Ушло в кафе (аналог)"],
                             orientation="h",
                             marker=dict(color=bar_c, line=dict(color=BRAND_TERRA, width=0.9)),
@@ -2929,7 +2769,7 @@ def render_admin_view(
                             hovertemplate="<b>%{y}</b><br>Ушло в кафе: %{x} порц.<extra></extra>",
                         )
                     )
-                    fig_top.update_layout(title="🏆 Топ блюд-заместителей (переток и лаг)")
+                    fig_top.update_layout(title="Топ блюд-заместителей (переток и корреляция)")
                     fig_top.update_xaxes(title="Продано в кафе (порций)", range=[0, max_x * 1.52])
                     _render_static_chart(fig_top, 330)
                 with c2:
@@ -2955,13 +2795,19 @@ def render_admin_view(
                         )
                     )
                     max_p = max(100.0, float(sub_df["Цена кафе (₽)"].max()))
-                    fig_pr.update_layout(barmode="group", title="Разница в цене: переплата студентов из-за очереди")
+                    fig_pr.update_layout(barmode="group", title="Сравнение цен: столовая и аналоги в кафе")
                     fig_pr.update_yaxes(title="Цена (₽)", range=[0, max_p * 1.22])
                     _render_static_chart(fig_pr, 330)
 
+            st.subheader("Детальная таблица замещения спроса")
+            _render_table(sub_df)
+
+            with st.expander("Таблица соответствия блюд (menu_mapping)", expanded=False):
+                _render_table(map_df.rename(columns={"cafeteria_dish": "Блюдо в столовой", "cafe_dish": "Аналог в кафе"}))
+
     elif active_adm == "rules":
         with st.container(border=True):
-            st.subheader("🧪 Тест алгоритма балансировки (проверка правил)")
+            st.subheader("Проверка правил на сценарии")
             t1, t2, t3, t4, t5 = st.columns(5)
             t_dow = t1.selectbox(
                 "День недели",
@@ -2985,34 +2831,34 @@ def render_admin_view(
                 f"**Сработало правило: {res['rule']}**\n\n"
                 f"- **Управляющему:** {res['manager']}\n"
                 f"- **Студенту:** {res['student']}\n"
-                f"- **Прогноз эффекта:** {res['effect']}"
+                f"- **Ожидаемый эффект:** {res['effect']}"
             )
             getattr(st, res["severity"])(msg)
 
         with st.container(border=True):
-            st.subheader("📋 Таблица правил разгрузки столовой на 30 ноя – 4 дек 2026")
+            st.subheader("Прогноз списаний и выручки")
+            p1, p2, p3 = st.columns(3)
+            adoption = p1.slider("Охват студентов (%)", 20, 100, 75, 5)
+            shift_rate = p2.slider("Сдвиг обеда из пика (%)", 10, 60, 35, 5)
+            avg_disc = p3.slider("Средняя скидка в непик (%)", 5, 25, 12, 1)
+            sim = simulate_student_card_impact(caf_df, adj_df, map_df, adoption, shift_rate, avg_disc)
+            r1, r2, r3, r4 = st.columns(4)
+            r1.metric("Очередь в пик", f"{sim['new_peak_wait']} мин", f"-{sim['wait_reduction_pct']}% (было {sim['base_peak_wait']} мин)")
+            r2.metric("Списания к 15:00", f"-{sim['writeoff_reduction_pct']}%", f"Спасено ~{sim['saved_portions_day']} порц./день ({sim['saved_writeoff_month']:,} ₽/мес)".replace(",", " "))
+            r3.metric("Доп. выручка", f"+{sim['added_revenue_month']:,} ₽/мес".replace(",", " "), f"Возврат +{sim['returned_orders_day']} чек/день")
+            r4.metric("Чистый эффект", f"{sim['net_effect_month']:+,} ₽/мес".replace(",", " "), f"Скидки: {sim['discount_budget_month']:,} ₽".replace(",", " "))
+
+        with st.container(border=True):
+            st.subheader("Таблица правил на следующую неделю (30 ноя – 4 дек 2026)")
             rules_df = build_next_week_rules_table(caf_df)
             _render_table(rules_df)
             st.download_button(
-                "⬇️ Скачать таблицу правил разгрузки",
+                "Скачать таблицу правил (CSV)",
                 data=rules_df.to_csv(index=False, encoding="utf-8-sig").encode("utf-8-sig"),
                 file_name="pravila_razgruzki_sgtu.csv",
                 mime="text/csv",
                 type="primary",
             )
-
-        with st.container(border=True):
-            st.subheader("🪪 Симулятор экономического эффекта системы зачёток и «Кнута и пряника»")
-            p1, p2, p3 = st.columns(3)
-            adoption = p1.slider("Охват студентов (%)", 20, 100, 75, 5)
-            shift_rate = p2.slider("Сдвиг обеда из пика после 3-й пары (%)", 10, 60, 35, 5)
-            avg_disc = p3.slider("Средняя скидка в непик (%)", 5, 25, 12, 1)
-            sim = simulate_student_card_impact(caf_df, adj_df, map_df, adoption, shift_rate, avg_disc)
-            r1, r2, r3, r4 = st.columns(4)
-            r1.metric("Очередь в пик", f"{sim['new_peak_wait']} мин", f"-{sim['wait_reduction_pct']}% (было {sim['base_peak_wait']} мин)")
-            r2.metric("Возврат из кафе", f"+{sim['returned_orders_day']} чек/день", f"Сдвиг: {sim['effective_shift_pct']}%")
-            r3.metric("Доп. выручка", f"+{sim['added_revenue_month']:,} ₽/мес".replace(",", " "))
-            r4.metric("Чистый эффект", f"{sim['net_effect_month']:+,} ₽/мес".replace(",", " "), f"Скидки: {sim['discount_budget_month']:,} ₽".replace(",", " "))
 
 
 # ==========================================
@@ -3022,8 +2868,7 @@ def main() -> None:
     ensure_light_theme_config()
 
     st.set_page_config(
-        page_title="СГТУ | Кнут и пряник — Умный фуд-хаб",
-        page_icon="⚖️",
+        page_title="СГТУ | Умный фуд-хаб",
         layout="wide",
         initial_sidebar_state="expanded",
     )
@@ -3031,10 +2876,9 @@ def main() -> None:
     _init_app_state()
     _apply_theme_css()
 
-    # Боковая панель: навигация по вкладкам (без отдельной вкладки «Кнут и пряник») + демо-время + загрузка CSV
-    cur_role = st.session_state.get("active_role", "student")
+    cur_role = st.session_state.get("active_role", "admin")
     with st.sidebar:
-        st.markdown("## ⚖️ Кнут и пряник · СГТУ")
+        st.markdown("## Умный фуд-хаб · СГТУ")
         st.divider()
 
         if cur_role == "student":
@@ -3042,10 +2886,9 @@ def main() -> None:
             if logged == "GUEST":
                 _render_sidebar_nav(
                     [
-                        ("menu", "🍽️  Полное меню"),
-                        ("schedule", "🕐  Пары и корпуса"),
-                        ("heatmaps", "🔥  Тепловые карты"),
-                        ("assistant", "🤖  Ассистент"),
+                        ("menu", "Меню"),
+                        ("schedule", "Расписание и корпуса"),
+                        ("assistant", "Вопросы по меню"),
                     ],
                     "active_student_tab",
                 )
@@ -3055,23 +2898,22 @@ def main() -> None:
                 cart_cnt = len(st.session_state.cart)
                 _render_sidebar_nav(
                     [
-                        ("menu", "🍽️  Полное меню"),
-                        ("favorites", f"❤️  Избранное ({fav_cnt})"),
-                        ("builder", f"🛒  Конструктор ({cart_cnt})"),
-                        ("schedule", "🕐  Пары и корпуса"),
-                        ("heatmaps", "🔥  Тепловые карты"),
-                        ("assistant", "🤖  Ассистент"),
+                        ("menu", "Меню"),
+                        ("favorites", f"Избранное ({fav_cnt})"),
+                        ("builder", f"Заказ ({cart_cnt})"),
+                        ("schedule", "Расписание и корпуса"),
+                        ("assistant", "Вопросы по меню"),
                     ],
                     "active_student_tab",
                 )
             else:
-                st.caption("Войдите по зачётке или как гость, чтобы открыть разделы.")
+                st.caption("Войдите по зачётке или откройте меню без входа.")
         else:
             _render_sidebar_nav(
                 [
-                    ("lag", "⏱️  Лаг и перелив"),
-                    ("sub", "🔄  Замещение блюд"),
-                    ("rules", "📋  Правила и симулятор"),
+                    ("lag", "Нагрузка точек"),
+                    ("sub", "Топ блюд-заместителей"),
+                    ("rules", "Рекомендации для управляющего"),
                 ],
                 "active_admin_tab",
             )
@@ -3081,14 +2923,12 @@ def main() -> None:
         current_time = st.select_slider("Демо-время кампуса (до 19:30):", options=demo_times, value="13:15")
 
         st.divider()
-        with st.expander("📂 Загрузить / заменить таблицы данных", expanded=False):
+        with st.expander("Загрузить таблицы данных (CSV)", expanded=False):
             f_caf = st.file_uploader("Транзакции столовой", type=["csv"])
             f_adj = st.file_uploader("Транзакции соседних кафе", type=["csv"])
             f_map = st.file_uploader("Соответствие блюд меню", type=["csv"])
 
-    # Главный экран: верхняя панель → главный блок идеи «Кнут и пряник» → 2 плашки режимов
     _render_theme_toggle_corner()
-    _render_carrot_stick_hero(current_time)
     active_role = _render_role_switcher_cards()
 
     caf_df, adj_df, map_df, _src_label = load_all_datasets(
