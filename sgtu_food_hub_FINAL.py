@@ -1176,38 +1176,94 @@ def _is_dark() -> bool:
 def _style_fig(fig: go.Figure, height: int = 350) -> go.Figure:
     dark = _is_dark()
     txt_col = "#F5ECE4" if dark else "#3E322C"
+    muted_col = "#C8B8AC" if dark else "#78685E"
     paper_bg = "#261F1C" if dark else "#FFFFFF"
-    plot_bg = "#1F1917" if dark else "#FAF6F2"
-    grid_col = "rgba(245,236,228,0.14)" if dark else "rgba(74,59,51,0.12)"
-    zero_col = "rgba(245,236,228,0.28)" if dark else "rgba(74,59,51,0.24)"
+    plot_bg = "#1F1917" if dark else "#FCF9F6"
+    grid_col = "rgba(245,236,228,0.10)" if dark else "rgba(74,59,51,0.09)"
+    zero_col = "rgba(245,236,228,0.22)" if dark else "rgba(74,59,51,0.18)"
     hover_bg = "#332925" if dark else "#FFFFFF"
-    hover_border = "#7C665A" if dark else "#D8C9BC"
+    hover_border = "#9A7A65" if dark else "#D8C9BC"
+    ann_bg = "rgba(51,41,37,0.92)" if dark else "rgba(255,250,245,0.95)"
+
+    has_heatmap = any(tr.type == "heatmap" for tr in fig.data)
+    has_bar = any(tr.type == "bar" for tr in fig.data)
+    is_hbar = any(tr.type == "bar" and getattr(tr, "orientation", None) == "h" for tr in fig.data)
+
     fig.update_layout(
         template="plotly_dark" if dark else "plotly_white",
         height=height,
         paper_bgcolor=paper_bg,
         plot_bgcolor=plot_bg,
-        margin=dict(l=20, r=20, t=48, b=24),
-        font=dict(family="Inter, sans-serif", color=txt_col, size=12),
-        title=dict(font=dict(color=txt_col, size=14)),
+        margin=dict(l=24, r=24, t=56, b=30),
+        font=dict(family="Inter, -apple-system, BlinkMacSystemFont, sans-serif", color=txt_col, size=12),
+        title=dict(font=dict(color=txt_col, size=15), x=0.01, xanchor="left"),
         legend=dict(
-            orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1,
-            font=dict(color=txt_col), bgcolor="rgba(0,0,0,0)",
+            orientation="h", yanchor="bottom", y=1.03, xanchor="right", x=1,
+            font=dict(color=txt_col, size=12), bgcolor="rgba(0,0,0,0)",
+            itemsizing="constant",
         ),
+        bargap=0.28,
+        bargroupgap=0.14,
         dragmode=False,
         hovermode="closest",
         hoverlabel=dict(bgcolor=hover_bg, bordercolor=hover_border, font=dict(color=txt_col, size=12)),
         clickmode="none",
     )
-    fig.update_xaxes(fixedrange=True, gridcolor=grid_col, linecolor=grid_col, zerolinecolor=zero_col, tickfont=dict(color=txt_col), title_font=dict(color=txt_col))
-    fig.update_yaxes(fixedrange=True, gridcolor=grid_col, linecolor=grid_col, zerolinecolor=zero_col, tickfont=dict(color=txt_col), title_font=dict(color=txt_col))
+    if has_bar:
+        try:
+            fig.update_layout(barcornerradius=8)
+        except Exception:
+            pass
+
+    fig.update_xaxes(
+        fixedrange=True,
+        showline=False,
+        showgrid=(not has_heatmap) and (is_hbar or not has_bar),
+        gridcolor=grid_col,
+        griddash="dot",
+        zeroline=False,
+        zerolinecolor=zero_col,
+        tickfont=dict(color=muted_col if not has_heatmap else txt_col, size=11.5),
+        title_font=dict(color=muted_col, size=12),
+    )
+    fig.update_yaxes(
+        fixedrange=True,
+        showline=False,
+        showgrid=(not has_heatmap) and (not is_hbar),
+        gridcolor=grid_col,
+        griddash="dot",
+        zeroline=False,
+        zerolinecolor=zero_col,
+        tickfont=dict(color=txt_col if is_hbar or has_heatmap else muted_col, size=11.5),
+        title_font=dict(color=muted_col, size=12),
+    )
     if fig.layout.annotations:
-        fig.update_annotations(font=dict(color=txt_col, size=11))
+        fig.update_annotations(
+            font=dict(color=txt_col, size=11),
+            bgcolor=ann_bg,
+            bordercolor=hover_border,
+            borderwidth=1,
+            borderpad=4,
+        )
     for tr in fig.data:
         if tr.type == "bar":
-            tr.update(textfont=dict(color=txt_col))
+            tr.update(textfont=dict(color=txt_col, size=11.5), cliponaxis=False)
         elif tr.type == "heatmap":
-            tr.update(xgap=2, ygap=2)
+            tr.update(
+                xgap=4,
+                ygap=4,
+                textfont=dict(size=12),
+                hovertemplate="День: %{y}<br>Время: %{x}<br>Значение: <b>%{z}</b><extra></extra>",
+            )
+            fig.update_coloraxes(
+                colorbar=dict(
+                    thickness=10,
+                    len=0.84,
+                    outlinewidth=0,
+                    tickfont=dict(color=muted_col, size=10.5),
+                    title=dict(font=dict(color=muted_col, size=11)),
+                )
+            )
     return fig
 
 
@@ -1274,6 +1330,8 @@ def _apply_time_xaxis(fig: go.Figure, title: str = "Время суток") -> N
 def _init_app_state() -> None:
     if "ui_theme" not in st.session_state:
         st.session_state.ui_theme = "light"
+    if "active_role" not in st.session_state:
+        st.session_state.active_role = "student"
     if "top_notice" not in st.session_state:
         st.session_state.top_notice = None
     if "active_student_tab" not in st.session_state:
@@ -1307,27 +1365,53 @@ def _notify(message: str) -> None:
     st.session_state.top_notice = message
 
 
-def _render_stateful_tabs(tab_specs: List[Tuple[str, str]], state_key: str) -> str:
-    """Вкладки с жёсткой фиксацией в session_state — никогда не сбрасываются при удалении/правке."""
+def _render_sidebar_nav(tab_specs: List[Tuple[str, str]], state_key: str) -> str:
+    """Вертикальные вкладки на боковой панели с сохранением состояния и выдвижением при наведении."""
     valid_ids = [tid for tid, _ in tab_specs]
     if st.session_state.get(state_key) not in valid_ids:
         st.session_state[state_key] = valid_ids[0]
     current = st.session_state[state_key]
-    cols = st.columns(len(tab_specs))
-    for col, (tid, lbl) in zip(cols, tab_specs):
-        with col:
-            is_act = tid == current
-            if st.button(
-                lbl,
-                key=f"navtab_{state_key}_{tid}",
-                type="primary" if is_act else "secondary",
-                use_container_width=True,
-            ):
-                if tid != current:
-                    st.session_state[state_key] = tid
-                    st.rerun()
-    st.markdown("<div style='height:6px;'></div>", unsafe_allow_html=True)
+    for tid, lbl in tab_specs:
+        is_act = tid == current
+        if st.button(
+            lbl,
+            key=f"sidenav_{state_key}_{tid}",
+            type="primary" if is_act else "secondary",
+            use_container_width=True,
+        ):
+            if tid != current:
+                st.session_state[state_key] = tid
+                st.rerun()
     return st.session_state[state_key]
+
+
+def _render_role_switcher_cards() -> str:
+    """Две крупные кликабельные плашки переключения режимов на главном экране."""
+    cur_role = st.session_state.get("active_role", "student")
+    st.markdown('<div class="sgtu-role-bar">', unsafe_allow_html=True)
+    r_left, r_right = st.columns(2)
+    with r_left:
+        if st.button(
+            "🎓  Студент · Личный кабинет и меню",
+            key="role_card_student",
+            type="primary" if cur_role == "student" else "secondary",
+            use_container_width=True,
+        ):
+            if cur_role != "student":
+                st.session_state.active_role = "student"
+                st.rerun()
+    with r_right:
+        if st.button(
+            "📊  Глубокая аналитика и симулятор",
+            key="role_card_admin",
+            type="primary" if cur_role == "admin" else "secondary",
+            use_container_width=True,
+        ):
+            if cur_role != "admin":
+                st.session_state.active_role = "admin"
+                st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
+    return st.session_state.get("active_role", "student")
 
 
 def _render_theme_toggle_corner() -> None:
@@ -1638,6 +1722,49 @@ def _apply_theme_css() -> None:
             color: {tab_active} !important;
             font-weight: 700;
         }}
+
+        /* Боковая панель: выдвижение вкладок навигации при наведении */
+        [data-testid="stSidebar"] .stButton {{
+            padding-right: 12px !important;
+            margin-bottom: 2px !important;
+        }}
+        [data-testid="stSidebar"] .stButton > button {{
+            justify-content: flex-start !important;
+            text-align: left !important;
+            padding: 10px 14px !important;
+            border-radius: 12px !important;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.2s ease,
+                        border-color 0.2s ease,
+                        box-shadow 0.22s ease !important;
+            will-change: transform;
+        }}
+        [data-testid="stSidebar"] .stButton > button > div {{
+            justify-content: flex-start !important;
+            width: 100% !important;
+        }}
+        [data-testid="stSidebar"] .stButton > button:hover {{
+            transform: translateX(8px) !important;
+            border-left: 4px solid {BRAND_TERRA} !important;
+            box-shadow: 0 6px 16px rgba(42, 30, 24, 0.20) !important;
+        }}
+        [data-testid="stSidebar"] .stButton > button[kind="primary"] {{
+            transform: translateX(5px) !important;
+            border-left: 4px solid {BRAND_DARK if not dark else BRAND_TERRA} !important;
+            box-shadow: 0 4px 14px rgba(184, 122, 86, 0.26) !important;
+        }}
+        [data-testid="stSidebar"] .stButton > button[kind="primary"]:hover {{
+            transform: translateX(10px) !important;
+        }}
+
+        /* Плавный микро-подъём для кнопок на главном экране */
+        [data-testid="stMain"] .stButton > button {{
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease !important;
+        }}
+        [data-testid="stMain"] .stButton > button:hover {{
+            transform: translateY(-1px) !important;
+            box-shadow: 0 5px 14px rgba(42, 30, 24, 0.14) !important;
+        }}
         </style>
         """,
         unsafe_allow_html=True,
@@ -1727,37 +1854,56 @@ def _render_pairs_schedule_block(current_time: str) -> None:
 
 def _render_campus_buildings_charts(slots_df: pd.DataFrame, bld_df: pd.DataFrame) -> None:
     """Две диаграммы: нагрузка по слотам (до 19:30, пик после 3-й пары) и вклад 8 корпусов."""
+    dark = _is_dark()
     c1, c2 = st.columns(2)
     with c1:
-        colors = [ACCENT_RED if "ПИК" in s else (BRAND_MOCHA if p <= 30 else BRAND_PEACH) for s, p in zip(slots_df["Этап учебного дня"], slots_df["Загрузка (%)"])]
+        low_c = "#6D5649" if dark else "#D9C3B0"
+        mid_c = "#D89A72" if dark else BRAND_PEACH
+        colors = [
+            ACCENT_RED if "ПИК" in s else (low_c if p <= 25 else mid_c)
+            for s, p in zip(slots_df["Этап учебного дня"], slots_df["Загрузка (%)"])
+        ]
+        line_colors = [
+            "#D9725B" if "ПИК" in s else (BRAND_MOCHA if p <= 25 else BRAND_TERRA)
+            for s, p in zip(slots_df["Этап учебного дня"], slots_df["Загрузка (%)"])
+        ]
         fig_s = go.Figure(
             go.Bar(
                 x=slots_df["Временной слот"],
                 y=slots_df["Всего (чел.)"],
-                marker_color=colors,
-                text=[f"{int(v)} ({int(round(p))}%)" for v, p in zip(slots_df["Всего (чел.)"], slots_df["Загрузка (%)"])],
+                marker=dict(color=colors, line=dict(color=line_colors, width=1.2)),
+                text=[f"<b>{int(v)}</b><br>({int(round(p))}%)" for v, p in zip(slots_df["Всего (чел.)"], slots_df["Загрузка (%)"])],
                 textposition="outside",
+                hovertemplate="<b>%{x}</b><br>Поток: %{y} чел.<extra></extra>",
             )
         )
-        fig_s.update_layout(title="Поток 8 корпусов по времени (08:00–19:30, пик после 3-й пары)")
-        fig_s.update_yaxes(title="Человек за слот", range=[0, int(slots_df["Всего (чел.)"].max() * 1.18)])
-        _render_static_chart(fig_s, 330)
+        fig_s.update_layout(title="Поток 8 корпусов по времени (08:00–19:30)")
+        fig_s.update_yaxes(title="Человек за слот", range=[0, int(slots_df["Всего (чел.)"].max() * 1.24)])
+        _render_static_chart(fig_s, 350)
 
     with c2:
         bld_sorted = bld_df.sort_values("Пик после 3-й пары", ascending=True)
+        n_b = len(bld_sorted)
+        coffee_ramp = (
+            ["#5C473C", "#6E5446", "#816250", "#96705A", "#AC7F64", "#C39172", "#DCA887", "#F8CBAD"]
+            if dark
+            else ["#E8D5C4", "#DFC2AA", "#D4AE90", "#C89A78", "#BC8561", "#A86E4B", "#8D593C", "#6E432C"]
+        )
+        bar_cols = [coffee_ramp[min(len(coffee_ramp) - 1, int(i * len(coffee_ramp) / max(1, n_b)))] for i in range(n_b)]
         fig_b = go.Figure(
             go.Bar(
                 y=bld_sorted["Кратко"],
                 x=bld_sorted["Пик после 3-й пары"],
                 orientation="h",
-                marker_color=BRAND_TERRA,
-                text=[f"{v} чел. ({s}%)" for v, s in zip(bld_sorted["Пик после 3-й пары"], bld_sorted["Доля в пике (%)"])],
+                marker=dict(color=bar_cols, line=dict(color=BRAND_TERRA, width=0.8)),
+                text=[f"<b>{v} чел.</b> ({s}%)" for v, s in zip(bld_sorted["Пик после 3-й пары"], bld_sorted["Доля в пике (%)"])],
                 textposition="outside",
+                hovertemplate="<b>%{y}</b><br>Пик после 3-й пары: %{x} чел.<extra></extra>",
             )
         )
-        fig_b.update_layout(title="Вклад 8 корпусов СГТУ в пик после 3-й пары (13:00–13:40)")
-        fig_b.update_xaxes(title="Человек в пик", range=[0, int(bld_sorted["Пик после 3-й пары"].max() * 1.32)])
-        _render_static_chart(fig_b, 330)
+        fig_b.update_layout(title="Вклад 8 корпусов в пик (13:00–13:40)")
+        fig_b.update_xaxes(title="Человек в пик", range=[0, int(bld_sorted["Пик после 3-й пары"].max() * 1.36)])
+        _render_static_chart(fig_b, 350)
 
 
 def _render_student_login() -> Optional[dict]:
@@ -2167,26 +2313,14 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
                         _notify(f"Добавлено: {names_txt} ({total_p} ₽). Перейдите в «Конструктор» для оплаты.")
                         st.rerun()
 
-    # Вкладки с сохранением позиции (удаление/изменение никогда не перекидывает в главное меню)
-    if is_guest:
-        tab_specs = [
-            ("menu", "🍽️ Полное меню"),
-            ("schedule", "🕐 Пары и корпуса"),
-            ("heatmaps", "🔥 Тепловые карты"),
-            ("carrot_stick", "⚖️ Кнут и пряник"),
-            ("assistant", "🤖 Ассистент"),
-        ]
-    else:
-        tab_specs = [
-            ("menu", "🍽️ Полное меню"),
-            ("favorites", f"❤️ Избранное ({len(stu['favorites'])})"),
-            ("builder", f"🛒 Конструктор ({len(st.session_state.cart)})"),
-            ("schedule", "🕐 Пары и корпуса"),
-            ("heatmaps", "🔥 Тепловые карты"),
-            ("carrot_stick", "⚖️ Кнут и пряник"),
-            ("assistant", "🤖 Ассистент"),
-        ]
-    active_tab = _render_stateful_tabs(tab_specs, "active_student_tab")
+    # Активная вкладка управляется из левой боковой панели (позиция не сбрасывается)
+    valid_st_tabs = ["menu", "schedule", "heatmaps", "carrot_stick", "assistant"] if is_guest else [
+        "menu", "favorites", "builder", "schedule", "heatmaps", "carrot_stick", "assistant"
+    ]
+    active_tab = st.session_state.get("active_student_tab", "menu")
+    if active_tab not in valid_st_tabs:
+        active_tab = "menu"
+        st.session_state.active_student_tab = "menu"
 
     if active_tab == "menu":
         with st.container(border=True):
@@ -2417,13 +2551,21 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
 
     elif active_tab == "heatmaps":
         dark = _is_dark()
-        hm_scale = ["#2B2624", "#5C4438", BRAND_TERRA, BRAND_PEACH] if dark else ["#F4EFE9", BRAND_PEACH, BRAND_TERRA, BRAND_DARK]
-        svc_scale = ["#2B2624", "#6E4A3A", ACCENT_RED] if dark else ["#F4EFE9", BRAND_PEACH, ACCENT_RED]
+        hm_scale = (
+            ["#231C19", "#4A362C", "#855A42", "#C78B65", "#F8CBAD"]
+            if dark
+            else ["#FAF5EF", "#F8DFC9", "#E5B08B", "#B87A56", "#5E3C2B"]
+        )
+        svc_scale = (
+            ["#231C19", "#5B3B2E", "#964E38", "#D9755A"]
+            if dark
+            else ["#FAF5EF", "#F8CBAD", "#D4845E", "#9C3F2B"]
+        )
         all_tx = pd.concat([caf_df.drop(columns=["service_minutes"], errors="ignore"), adj_df], ignore_index=True)
         with st.container(border=True):
             st.subheader("🔥 Тепловые карты загруженности точек кампуса")
             metric = st.radio(
-                "Метрика загруженности (нормировано на рабочие дни):",
+                "Метрика загруженности (в среднем за рабочий день):",
                 ["Чеки/час", "Позиции/час"],
                 horizontal=True,
                 key="student_hm_metric",
@@ -2433,38 +2575,128 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
             hm_cols = st.columns(len(locs))
             for col, loc in zip(hm_cols, locs):
                 with col:
-                    st.markdown(f"**{loc}**")
                     fig = px.imshow(
                         heatmaps[loc],
-                        text_auto=True,
+                        text_auto=".1f",
                         color_continuous_scale=hm_scale,
                         aspect="auto",
-                        labels=dict(x="Час", y="День", color=metric),
+                        labels=dict(x="Час", y="", color=metric),
                     )
-                    _render_static_chart(fig, 290)
+                    fig.update_layout(title=loc)
+                    _render_static_chart(fig, 310)
 
         with st.container(border=True):
-            st.subheader("⏱️ Тепловая карта очереди в Столовой (среднее ожидание, мин)")
+            st.subheader("⏱️ Ожидание в очереди Столовой по часам (мин)")
             hm_svc = compute_service_heatmap(caf_df)
             fig_svc = px.imshow(
                 hm_svc,
-                text_auto=True,
+                text_auto=".1f",
                 color_continuous_scale=svc_scale,
                 aspect="auto",
-                labels=dict(x="Час", y="День недели", color="Мин."),
+                labels=dict(x="Час", y="", color="Мин."),
             )
-            _render_static_chart(fig_svc, 260)
+            fig_svc.update_layout(title="Среднее время обслуживания в Столовой (пик — 13:00)")
+            _render_static_chart(fig_svc, 285)
 
     elif active_tab == "carrot_stick":
+        dark = _is_dark()
+        card_inner_bg = "#231D1A" if dark else "#FBF7F3"
+        row_brd = "#443832" if dark else "#EAE0D6"
+        txt_main = "#F5ECE4" if dark else "#3E322C"
+        txt_muted = "#C8B8AC" if dark else "#78685E"
+        plus_bg, plus_fg = ("#3E2F26", "#F8CBAD") if dark else ("#F5E4D5", "#7D4A2D")
+        minus_bg, minus_fg = ("#472722", "#F7A694") if dark else ("#FCE6E1", "#9C3B28")
+        bar_track = "#3A2F2A" if dark else "#EAE0D6"
+
         with st.container(border=True):
-            st.subheader("⚖️ Система мотивации «Кнут и пряник» — как получать и не терять баллы")
-            if is_guest:
-                st.info("👀 Вы просматриваете правила системы «Кнут и пряник» в гостевом режиме. Войдите по зачётке, чтобы накапливать личный рейтинг и скидки.")
-            else:
-                st.info(f"**Ваш текущий рейтинг:** **{stu['campus_score']}/100** (статус: **{tier_info['status_short']}**). Последнее событие: {stu['last_reason']}.")
-            _render_table(pd.DataFrame(CARROT_STICK_CRITERIA))
-            st.markdown("**Последние начисления и списания в системе:**")
-            _render_table(pd.DataFrame(st.session_state.carrot_stick_log[:6]))
+            st.subheader("⚖️ Кнут и пряник — коротко и по делу")
+
+            # Визуальная шкала рейтинга и уровней скидок
+            score = 60 if is_guest else int(stu["campus_score"])
+            pct = max(0, min(100, score))
+            cur_lvl = "Гость (старт 60)" if is_guest else f"{tier_info['status_short']} · скидка {advice['discount_now']}%"
+            bar_fill = ACCENT_RED if score < 55 else f"linear-gradient(90deg, {BRAND_MOCHA} 0%, {BRAND_TERRA} 55%, {BRAND_PEACH} 100%)"
+
+            tiers_meta = [
+                ("Риск", "< 55", "Скидки на паузе", score < 55 and not is_guest),
+                ("Норма", "55–69", "Скидка 5–10%", 55 <= score < 70 and not is_guest),
+                ("Хорошо", "70–89", "Скидка до 25%", 70 <= score < 90 and not is_guest),
+                ("Лидер", "90–100", "До 30% + ранний доступ", score >= 90 and not is_guest),
+            ]
+            tier_chips = []
+            for t_name, t_rng, t_perk, is_now in tiers_meta:
+                ch_bg = (BRAND_PEACH if not dark else "#46352C") if is_now else card_inner_bg
+                ch_brd = BRAND_TERRA if is_now else row_brd
+                ch_title_c = ("#3A2C25" if not dark else "#F8CBAD") if is_now else txt_main
+                ch_sub_c = ("#5A4336" if not dark else "#E8D7CA") if is_now else txt_muted
+                tier_chips.append(
+                    f'<div style="flex:1;min-width:130px;background:{ch_bg};border:1.5px solid {ch_brd};'
+                    f'border-radius:12px;padding:10px 12px;">'
+                    f'<div style="font-size:13px;font-weight:700;color:{ch_title_c};">{t_name} ({t_rng})</div>'
+                    f'<div style="font-size:12px;color:{ch_sub_c};margin-top:2px;">{t_perk}</div>'
+                    f'</div>'
+                )
+
+            st.markdown(
+                f"""
+                <div style="background:{card_inner_bg};border:1px solid {row_brd};border-radius:14px;padding:16px 18px;margin-bottom:14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                        <span style="font-size:15px;font-weight:700;color:{txt_main};">Твой рейтинг: {score} / 100</span>
+                        <span style="font-size:13px;font-weight:600;color:{BRAND_PEACH if dark else BRAND_TERRA};">{cur_lvl}</span>
+                    </div>
+                    <div style="width:100%;height:12px;background:{bar_track};border-radius:999px;overflow:hidden;margin-bottom:14px;">
+                        <div style="width:{pct}%;height:100%;background:{bar_fill};border-radius:999px;"></div>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">{''.join(tier_chips)}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+            # 2 компактные визуальные колонки вместо длинной таблицы
+            col_plus, col_minus = st.columns(2)
+            pryanik_short = [
+                ("+5 Б", "Предзаказ или обед до 13:00", "Без очереди до большой перемены"),
+                ("+6 Б", "Обед после 13:50", "Спад потока + максимальная скидка"),
+                ("+15 Б", "5 визитов подряд вне пика", "Бонус за полезную привычку"),
+                ("+2 Б", "Оценка блюда в меню", "До 3 отзывов в неделю"),
+            ]
+            knut_short = [
+                ("-8 Б", "Поздняя отмена предзаказа", "Если отменил меньше чем за 15 мин"),
+                ("-10 Б", "Неубранный поднос в зале", "Тормозит посадку других студентов"),
+                ("-12 Б", "Невыкуп предзаказа", "Еда приготовлена, но заказ не забрали"),
+                ("-15 Б", "Проход без очереди в пик", "Порядок на раздаче после 3-й пары"),
+            ]
+
+            def _render_compact_card(title_txt: str, items_list: list, badge_bg: str, badge_fg: str) -> str:
+                rows_html = []
+                for pts, title, hint in items_list:
+                    rows_html.append(
+                        f'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid {row_brd};">'
+                        f'<span style="min-width:56px;text-align:center;background:{badge_bg};color:{badge_fg};'
+                        f'font-weight:800;font-size:13px;padding:5px 8px;border-radius:10px;">{pts}</span>'
+                        f'<div><div style="font-size:14px;font-weight:700;color:{txt_main};">{title}</div>'
+                        f'<div style="font-size:12px;color:{txt_muted};">{hint}</div></div></div>'
+                    )
+                return (
+                    f'<div style="background:{card_inner_bg};border:1px solid {row_brd};border-radius:14px;padding:14px 16px;">'
+                    f'<div style="font-size:15px;font-weight:700;color:{txt_main};margin-bottom:6px;">{title_txt}</div>'
+                    f'{"".join(rows_html)}</div>'
+                )
+
+            with col_plus:
+                st.markdown(_render_compact_card("🍪 Пряник — за что дают баллы", pryanik_short, plus_bg, plus_fg), unsafe_allow_html=True)
+            with col_minus:
+                st.markdown(_render_compact_card("⚡ Кнут — за что снимают", knut_short, minus_bg, minus_fg), unsafe_allow_html=True)
+
+            st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+            st.info("💡 **Главное правило:** держи рейтинг **70+** — получай скидку до **25–30%** каждый день. Ниже **55** — скидки ставятся на паузу до возврата баллов.")
+
+            with st.expander("📜 Последние события и полная таблица правил", expanded=False):
+                st.markdown("**Последние начисления и списания:**")
+                _render_table(pd.DataFrame(st.session_state.carrot_stick_log[:6]))
+                st.markdown("**Полный перечень критериев (для справки):**")
+                _render_table(pd.DataFrame(CARROT_STICK_CRITERIA))
 
     elif active_tab == "assistant":
         with st.container(border=True):
@@ -2510,31 +2742,64 @@ def render_admin_view(
     k3.metric("Ушло в кафе (аналоги)", f"{total_outflow} порц.", f"Переплата ~{avg_overpay} ₽/блюдо")
     k4.metric("Пик нагрузки 8 корпусов", f"{int(peak_slot_row['Всего (чел.)'])} чел.", f"Загрузка {int(round(peak_slot_row['Загрузка (%)']))}% · Лучшее окно: {best_slot_row['Временной слот']}")
 
-    active_adm = _render_stateful_tabs(
-        [
-            ("lag", "⏱️ 1. Лаг и перелив"),
-            ("sub", "🔄 2. Замещение блюд"),
-            ("rules", "📋 3. Рекомендации и симулятор"),
-        ],
-        "active_admin_tab",
-    )
+    # Активная вкладка аналитики выбирается из левой боковой панели
+    active_adm = st.session_state.get("active_admin_tab", "lag")
+    if active_adm not in ("lag", "sub", "rules"):
+        active_adm = "lag"
+        st.session_state.active_admin_tab = "lag"
 
     if active_adm == "lag":
         with st.container(border=True):
             st.subheader("Потоки чеков: Столовая и соседние кафе (шаг 5 мин, пик после 3-й пары)")
+            dark = _is_dark()
             sdf = sp["series_df"]
             fig_lag = go.Figure()
-            stol_line_c = BRAND_PEACH if _is_dark() else BRAND_TERRA
-            cafe_line_c = "#C9A58C" if _is_dark() else BRAND_MOCHA
-            fig_lag.add_trace(go.Scatter(x=sdf["minute"], y=sdf["Столовая"], name="Столовая", line=dict(color=stol_line_c, width=3.5)))
-            colors = [cafe_line_c, "#9E8B80" if _is_dark() else BRAND_GREY, BRAND_DARK]
+            stol_line_c = BRAND_PEACH if dark else BRAND_TERRA
+            stol_fill_c = "rgba(248, 203, 173, 0.16)" if dark else "rgba(184, 122, 86, 0.16)"
+            cafe_line_c = "#C9A58C" if dark else BRAND_MOCHA
+            fig_lag.add_trace(
+                go.Scatter(
+                    x=sdf["minute"],
+                    y=sdf["Столовая"],
+                    name="Столовая",
+                    mode="lines",
+                    fill="tozeroy",
+                    fillcolor=stol_fill_c,
+                    line=dict(color=stol_line_c, width=3.5, shape="spline", smoothing=0.85),
+                    hovertemplate="Столовая · %{y:.1f} чек/5 мин<extra></extra>",
+                )
+            )
+            colors = [cafe_line_c, "#A08C80" if dark else "#7D685C", BRAND_DARK]
             for idx, loc in enumerate(sp["cafe_locs"]):
-                fig_lag.add_trace(go.Scatter(x=sdf["minute"], y=sdf[loc], name=loc, line=dict(color=colors[idx % len(colors)], width=2.5)))
-            fig_lag.add_vline(x=sp["peak_stol_min"], line_dash="dash", line_color=stol_line_c, annotation_text=f"Пик Столовой: {sp['peak_stol_str']}")
-            fig_lag.add_vline(x=sp["peak_cafes_min"], line_dash="dash", line_color=cafe_line_c, annotation_text=f"Пик кафе: {sp['peak_cafes_str']}", annotation_position="bottom right")
+                fig_lag.add_trace(
+                    go.Scatter(
+                        x=sdf["minute"],
+                        y=sdf[loc],
+                        name=loc,
+                        mode="lines",
+                        line=dict(color=colors[idx % len(colors)], width=2.6, shape="spline", smoothing=0.85),
+                        hovertemplate=f"{loc} · %{{y:.1f}} чек/5 мин<extra></extra>",
+                    )
+                )
+            fig_lag.add_vline(
+                x=sp["peak_stol_min"],
+                line_dash="dash",
+                line_width=1.6,
+                line_color=stol_line_c,
+                annotation_text=f"Пик Столовой: {sp['peak_stol_str']}",
+                annotation_position="top left",
+            )
+            fig_lag.add_vline(
+                x=sp["peak_cafes_min"],
+                line_dash="dash",
+                line_width=1.6,
+                line_color=cafe_line_c,
+                annotation_text=f"Пик кафе: {sp['peak_cafes_str']}",
+                annotation_position="bottom right",
+            )
             _apply_time_xaxis(fig_lag)
             fig_lag.update_yaxes(title="Среднее чеков / 5 мин")
-            _render_static_chart(fig_lag, 340)
+            _render_static_chart(fig_lag, 360)
 
             st.warning(
                 f"**Эффект перелива после 3-й пары:** пик столовой приходится на **{sp['peak_stol_str']}**, "
@@ -2546,9 +2811,32 @@ def render_admin_view(
         with c1:
             with st.container(border=True):
                 st.subheader("Кросс-корреляция (Столовая → Оба кафе)")
-                fig_cc = px.area(sp["corr_df"], x="Лаг (мин)", y="Корреляция", color_discrete_sequence=[BRAND_TERRA])
-                fig_cc.add_vline(x=sp["best_lag_all"], line_dash="dot", line_color=ACCENT_RED, annotation_text=f"+{sp['best_lag_all']} мин")
-                _render_static_chart(fig_cc, 270)
+                dark = _is_dark()
+                cc_line = BRAND_PEACH if dark else BRAND_TERRA
+                cc_fill = "rgba(248, 203, 173, 0.18)" if dark else "rgba(184, 122, 86, 0.20)"
+                cdf = sp["corr_df"]
+                fig_cc = go.Figure(
+                    go.Scatter(
+                        x=cdf["Лаг (мин)"],
+                        y=cdf["Корреляция"],
+                        mode="lines",
+                        fill="tozeroy",
+                        fillcolor=cc_fill,
+                        line=dict(color=cc_line, width=3, shape="spline", smoothing=0.8),
+                        hovertemplate="Лаг %{x:+d} мин · r = %{y:.3f}<extra></extra>",
+                    )
+                )
+                fig_cc.add_vline(
+                    x=sp["best_lag_all"],
+                    line_dash="dot",
+                    line_width=1.8,
+                    line_color=ACCENT_RED,
+                    annotation_text=f"Максимум: +{sp['best_lag_all']} мин",
+                    annotation_position="top right",
+                )
+                fig_cc.update_xaxes(title="Лаг (мин)")
+                fig_cc.update_yaxes(title="Корреляция r")
+                _render_static_chart(fig_cc, 290)
         with c2:
             with st.container(border=True):
                 st.subheader("Разбивка лага по каждой точке")
@@ -2563,18 +2851,25 @@ def render_admin_view(
             _render_table(sub_df)
 
             if not sub_df.empty:
+                dark = _is_dark()
                 c1, c2 = st.columns(2)
                 with c1:
                     top_sub = sub_df.sort_values("Ушло в кафе (аналог)", ascending=True)
                     max_x = max(1.0, float(top_sub["Ушло в кафе (аналог)"].max()))
+                    sub_ramp = (
+                        ["#755746", "#9E7259", "#C99270", "#F8CBAD"]
+                        if dark
+                        else ["#E2BFA2", "#CE9670", "#B0714B", "#7A4930"]
+                    )
+                    bar_c = [sub_ramp[min(len(sub_ramp) - 1, i)] for i in range(len(top_sub))]
                     fig_top = go.Figure(
                         go.Bar(
                             y=top_sub["Аналог в кафе"] + " ← " + top_sub["Блюдо столовой"],
                             x=top_sub["Ушло в кафе (аналог)"],
                             orientation="h",
-                            marker_color=BRAND_TERRA,
+                            marker=dict(color=bar_c, line=dict(color=BRAND_TERRA, width=0.9)),
                             text=[
-                                f"{int(q)} порц. (r={r:.2f}, лаг {int(lg):+d} мин)"
+                                f"<b>{int(q)} порц.</b> (r={r:.2f}, {int(lg):+d} мин)"
                                 for q, r, lg in zip(
                                     top_sub["Ушло в кафе (аналог)"],
                                     top_sub["Корр. с загрузкой столовой"],
@@ -2582,17 +2877,38 @@ def render_admin_view(
                                 )
                             ],
                             textposition="outside",
+                            hovertemplate="<b>%{y}</b><br>Ушло в кафе: %{x} порц.<extra></extra>",
                         )
                     )
-                    fig_top.update_layout(title="🏆 Топ блюд-заместителей (переток и корреляция)")
-                    fig_top.update_xaxes(title="Продано в кафе (порций)", range=[0, max_x * 1.45])
-                    _render_static_chart(fig_top, 310)
+                    fig_top.update_layout(title="🏆 Топ блюд-заместителей (переток и лаг)")
+                    fig_top.update_xaxes(title="Продано в кафе (порций)", range=[0, max_x * 1.52])
+                    _render_static_chart(fig_top, 330)
                 with c2:
                     fig_pr = go.Figure()
-                    fig_pr.add_trace(go.Bar(name="Столовая (₽)", x=sub_df["Блюдо столовой"], y=sub_df["Цена столовая (₽)"], marker_color=BRAND_PEACH, marker_line_color=BRAND_TERRA, marker_line_width=1))
-                    fig_pr.add_trace(go.Bar(name="Аналог в кафе (₽)", x=sub_df["Блюдо столовой"], y=sub_df["Цена кафе (₽)"], marker_color=BRAND_MOCHA))
+                    fig_pr.add_trace(
+                        go.Bar(
+                            name="Столовая (₽)",
+                            x=sub_df["Блюдо столовой"],
+                            y=sub_df["Цена столовая (₽)"],
+                            marker=dict(color=BRAND_PEACH, line=dict(color=BRAND_TERRA, width=1.2)),
+                            text=[f"{int(p)} ₽" for p in sub_df["Цена столовая (₽)"]],
+                            textposition="outside",
+                        )
+                    )
+                    fig_pr.add_trace(
+                        go.Bar(
+                            name="Аналог в кафе (₽)",
+                            x=sub_df["Блюдо столовой"],
+                            y=sub_df["Цена кафе (₽)"],
+                            marker=dict(color=BRAND_MOCHA if not dark else "#9E7761", line=dict(color=BRAND_DARK, width=1)),
+                            text=[f"{int(p)} ₽" for p in sub_df["Цена кафе (₽)"]],
+                            textposition="outside",
+                        )
+                    )
+                    max_p = max(100.0, float(sub_df["Цена кафе (₽)"].max()))
                     fig_pr.update_layout(barmode="group", title="Разница в цене: переплата студентов из-за очереди")
-                    _render_static_chart(fig_pr, 310)
+                    fig_pr.update_yaxes(title="Цена (₽)", range=[0, max_p * 1.22])
+                    _render_static_chart(fig_pr, 330)
 
     elif active_adm == "rules":
         with st.container(border=True):
@@ -2666,16 +2982,57 @@ def main() -> None:
     _init_app_state()
     _apply_theme_css()
 
+    # Верхняя панель (уведомление + тема) и две плашки режимов на главном экране
+    _render_theme_toggle_corner()
+    active_role = _render_role_switcher_cards()
+
+    # Боковая панель: навигация по вкладкам (с выдвижением при наведении) + демо-время + загрузка CSV
     with st.sidebar:
         st.markdown("## 🍽️ Умный фуд-хаб СГТУ")
         st.divider()
 
-        role = st.radio(
-            "Режим работы:",
-            ["🎓 Студент (вход по зачётке)", "📊 Глубокая аналитика"],
-            index=0,
-        )
+        if active_role == "student":
+            logged = st.session_state.get("logged_zachetka")
+            if logged == "GUEST":
+                _render_sidebar_nav(
+                    [
+                        ("menu", "🍽️  Полное меню"),
+                        ("schedule", "🕐  Пары и корпуса"),
+                        ("heatmaps", "🔥  Тепловые карты"),
+                        ("carrot_stick", "⚖️  Кнут и пряник"),
+                        ("assistant", "🤖  Ассистент"),
+                    ],
+                    "active_student_tab",
+                )
+            elif logged:
+                cur_stu = next((s for s in st.session_state.students_db if s["zachetka"] == logged), None)
+                fav_cnt = len(cur_stu["favorites"]) if cur_stu else 0
+                cart_cnt = len(st.session_state.cart)
+                _render_sidebar_nav(
+                    [
+                        ("menu", "🍽️  Полное меню"),
+                        ("favorites", f"❤️  Избранное ({fav_cnt})"),
+                        ("builder", f"🛒  Конструктор ({cart_cnt})"),
+                        ("schedule", "🕐  Пары и корпуса"),
+                        ("heatmaps", "🔥  Тепловые карты"),
+                        ("carrot_stick", "⚖️  Кнут и пряник"),
+                        ("assistant", "🤖  Ассистент"),
+                    ],
+                    "active_student_tab",
+                )
+            else:
+                st.caption("Войдите по зачётке или как гость, чтобы открыть разделы меню.")
+        else:
+            _render_sidebar_nav(
+                [
+                    ("lag", "⏱️  Лаг и перелив"),
+                    ("sub", "🔄  Замещение блюд"),
+                    ("rules", "📋  Правила и симулятор"),
+                ],
+                "active_admin_tab",
+            )
 
+        st.divider()
         demo_times = ["08:30", "11:20", "12:30", "12:50", "13:15", "14:15", "15:30", "17:15", "18:30"]
         current_time = st.select_slider("Демо-время кампуса (до 19:30):", options=demo_times, value="13:15")
 
@@ -2691,9 +3048,7 @@ def main() -> None:
         f_map.getvalue() if f_map else None,
     )
 
-    _render_theme_toggle_corner()
-
-    if role == "🎓 Студент (вход по зачётке)":
+    if active_role == "student":
         render_student_view(caf_df, adj_df, current_time)
     else:
         render_admin_view(caf_df, adj_df, map_df, current_time)
