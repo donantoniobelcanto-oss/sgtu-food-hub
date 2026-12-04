@@ -1374,6 +1374,7 @@ def _apply_theme_css() -> None:
         delta_bg, delta_txt = "#3D3029", BRAND_PEACH
         tab_active = BRAND_PEACH
         tag_bg = "#463730"
+        strip_bg = "#2E2622"          
     else:
         scheme = "light"
         app_bg, side_bg, card_bg = "#F9F5F1", "#FFFFFF", "#FFFFFF"
@@ -1385,6 +1386,7 @@ def _apply_theme_css() -> None:
         delta_bg, delta_txt = BRAND_CREAM, "#7D4E33"
         tab_active = BRAND_TERRA
         tag_bg = BRAND_CREAM
+        strip_bg = "#FFF7F0"          
     st.markdown(
         f"""
         <style>
@@ -1596,6 +1598,70 @@ def _apply_theme_css() -> None:
             font-weight: 600;
             white-space: nowrap;
         }}
+             /* === ЯРКИЕ АКЦЕНТЫ В КОФЕЙНОЙ ТЕМЕ === */
+     /* Градиентная линия-акцент сверху контента */
+     .sgtu-accent-line {{
+         height: 4px;
+         border-radius: 999px;
+         margin: 2px 0 10px 0;
+         background: linear-gradient(90deg, {BRAND_PEACH} 0%, {BRAND_TERRA} 45%, {BRAND_MOCHA} 100%);
+         box-shadow: 0 2px 10px rgba(184, 122, 86, 0.35);
+     }}
+     /* Пульсирующая точка пика */
+     .sgtu-pulse {{
+         display: inline-block;
+         width: 9px; height: 9px;
+         border-radius: 50%;
+         background: {ACCENT_RED};
+         margin-right: 7px;
+         animation: sgtu-pulse 1.6s ease-out infinite;
+     }}
+     @keyframes sgtu-pulse {{
+         0% {{ box-shadow: 0 0 0 0 rgba(168, 74, 50, 0.45); }}
+         70% {{ box-shadow: 0 0 0 9px rgba(168, 74, 50, 0); }}
+         100% {{ box-shadow: 0 0 0 0 rgba(168, 74, 50, 0); }}
+     }}
+     /* Градиентный чип (тtier / товар дня) */
+     .sgtu-chip-accent {{
+         background: linear-gradient(135deg, {BRAND_PEACH} 0%, {BRAND_TERRA} 100%);
+         color: #3A2C25;
+         padding: 2px 11px;
+         border-radius: 999px;
+         font-size: 12px;
+         font-weight: 800;
+         white-space: nowrap;
+         box-shadow: 0 2px 8px rgba(184, 122, 86, 0.30);
+     }}
+     /* Статус-стрип как акцентная карточка */
+     .sgtu-strip {{
+         background: {strip_bg};
+         border: 1px solid {border_c};
+         border-left: 4px solid {BRAND_TERRA};
+         border-radius: 12px;
+         padding: 8px 14px;
+         font-size: 13.5px;
+         color: {text_c};
+         box-shadow: 0 3px 12px rgba(74, 59, 51, 0.10);
+     }}
+     .sgtu-strip-sep {{ color: {muted_c}; margin: 0 8px; }}
+     /* Primary-кнопки: персиковый градиент + тёплое свечение */
+     .stButton > button[kind="primary"], [data-testid="stDownloadButton"] > button[kind="primary"] {{
+         background: linear-gradient(135deg, {BRAND_PEACH} 0%, #F0B48C 100%) !important;
+         box-shadow: 0 4px 14px rgba(184, 122, 86, 0.28) !important;
+     }}
+     .stButton > button[kind="primary"]:hover, [data-testid="stDownloadButton"] > button[kind="primary"]:hover {{
+         background: linear-gradient(135deg, #FBDCC3 0%, {BRAND_PEACH} 100%) !important;
+         box-shadow: 0 6px 18px rgba(184, 122, 86, 0.38) !important;
+     }}
+     /* Сайдбар: активная вкладка — градиентный персик */
+     [data-testid="stSidebar"] .stButton > button[kind="primary"] {{
+         background: linear-gradient(135deg, {BRAND_PEACH} 0%, #EDAF85 100%) !important;
+         color: #3A2C25 !important;
+         border: 1px solid {BRAND_TERRA} !important;
+     }}
+     [data-testid="stSidebar"] .stButton > button[kind="primary"] p {{
+         color: #3A2C25 !important;
+     }}
         /* Плотный вертикальный ритм: меньше воздуха между блоками */
         [data-testid="stVerticalBlock"] {{ gap: 0.55rem !important; }}
         [data-testid="stVerticalBlockBorderWrapper"] {{ padding: 10px 14px !important; }}
@@ -1944,7 +2010,7 @@ def _render_dish_card(item: dict, stu: dict, key_prefix: str, is_guest: bool = F
     if item["is_fav"] and not is_guest:
         badges.append(f'<span style="background:{BRAND_PEACH};color:#3D3532;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">Избранное</span>')
     if item["is_day_dish"] and not out_of_stock:
-        badges.append(f'<span style="background:{BRAND_DARK};color:{BRAND_PEACH};padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">Товар дня</span>')
+                badges.append('<span class="sgtu-chip-accent">Товар дня</span>')
     if item["halal"]:
         b_bg, b_fg = ("#3A2F28", "#F2D3B8") if dark else ("#F5ECE4", "#6B4C38")
         badges.append(f'<span style="background:{b_bg};color:{b_fg};padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;">Халяль</span>')
@@ -2064,7 +2130,7 @@ def _render_student_header(stu: dict, tier_info: dict, is_guest: bool) -> None:
         if not is_guest:
             st.markdown(
                 "<div style='display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;'>"
-                f"<span class='sgtu-chip'>{tier_info['tier']}</span>"
+                f"<span class='sgtu-chip-accent'>{tier_info['tier']}</span>"
                 f"<span class='sgtu-chip'>Рейтинг {stu['campus_score']}/100</span>"
                 f"<span class='sgtu-chip'>Бонусы: {stu['bonuses']} Б</span>"
                 "</div>",
@@ -2078,20 +2144,32 @@ def _render_student_header(stu: dict, tier_info: dict, is_guest: bool) -> None:
 
 
 def _render_status_strip(current_time: str, advice: dict, is_guest: bool) -> None:
-    """Единая строка статуса: время/режим, очереди, скидка/баллы + CTA предзаказа."""
+    """Единая акцент-строка: время/режим (с пульсом в пик), очереди, скидка/баллы + CTA."""
     state = "Пик после 3-й пары" if advice["is_peak"] else ("Счастливый час" if advice["is_happy_hour"] else "Свободное окно")
+    dot = "<span class='sgtu-pulse'></span>" if advice["is_peak"] else ""
     cafes = " · ".join(f"{loc}: ~{w:.1f} мин" for loc, w in advice["cafe_waits"].items())
-    c1, c2, c3 = st.columns([5.6, 2.6, 1.4])
-    c1.markdown(f"**{current_time} · {state}** — столовая ~**{advice['wait_stol']} мин** | {cafes}")
-    if is_guest:
-        c2.markdown("Скидка и бонусы — после входа по зачётке")
-        c3.caption("предзаказ недоступен")
-    else:
-        c2.markdown(f"Скидка сейчас: **{advice['discount_now']}%** · **+{advice['points_now']} Б** за обед/предзаказ")
-        with c3:
-            if st.button("Предзаказ", type="primary", use_container_width=True, key="strip_preorder"):
-                st.session_state.active_student_tab = "builder"
-                st.rerun()
+    disc_txt = "—" if is_guest else f"<b>{advice['discount_now']}%</b>"
+    pts_txt = "" if is_guest else f"<span class='sgtu-strip-sep'>|</span> <b>+{advice['points_now']} Б</b> сейчас"
+    left, right = st.columns([7.5, 1.6])
+    with left:
+        st.markdown(
+            f"""
+            <div class="sgtu-strip">
+                {dot}<b>{current_time} · {state}</b>
+                <span class="sgtu-strip-sep">|</span> столовая ~<b>{advice['wait_stol']} мин</b>
+                <span class="sgtu-strip-sep">|</span> {cafes}
+                <span class="sgtu-strip-sep">|</span> скидка {disc_txt}
+                {pts_txt}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with right:
+        if is_guest:
+            st.caption("предзаказ — после входа")
+        elif st.button("Предзаказ", type="primary", use_container_width=True, key="strip_preorder"):
+            st.session_state.active_student_tab = "builder"
+            st.rerun()
 
 
 def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time: str) -> None:
@@ -2641,6 +2719,32 @@ def render_admin_view(
 # ==========================================
 # 6. ТОЧКА ВХОДА
 # ==========================================
+def _render_role_switcher_cards() -> str:
+    """Две компактные карточки-режима сверху контента: заметная точка входа, как раньше."""
+    cur_role = st.session_state.get("active_role", "admin")
+    r_left, r_right = st.columns(2)
+    with r_left:
+        if st.button(
+            "🎛 Для управляющего",
+            key="role_card_admin",
+            type="primary" if cur_role == "admin" else "secondary",
+            use_container_width=True,
+        ):
+            if cur_role != "admin":
+                st.session_state.active_role = "admin"
+                st.rerun()
+    with r_right:
+        if st.button(
+            "🎓 Для студента",
+            key="role_card_student",
+            type="primary" if cur_role == "student" else "secondary",
+            use_container_width=True,
+        ):
+            if cur_role != "student":
+                st.session_state.active_role = "student"
+                st.rerun()
+    return st.session_state.get("active_role", "admin")
+
 def main() -> None:
     ensure_light_theme_config()
     st.set_page_config(
@@ -2694,6 +2798,18 @@ def main() -> None:
                 )
             else:
                 st.caption("Войдите по зачётке или откройте меню без входа.")
+                if st.button("🍽 Меню (гость)", key="side_guest_menu", use_container_width=True):
+                    st.session_state.logged_zachetka = "GUEST"
+                    st.session_state.active_student_tab = "menu"
+                    st.rerun()
+                if st.button("📅 Расписание и корпуса (гость)", key="side_guest_schedule", use_container_width=True):
+                    st.session_state.logged_zachetka = "GUEST"
+                    st.session_state.active_student_tab = "schedule"
+                    st.rerun()
+                if st.button("💬 Вопросы по меню (гость)", key="side_guest_assistant", use_container_width=True):
+                    st.session_state.logged_zachetka = "GUEST"
+                    st.session_state.active_student_tab = "assistant"
+                    st.rerun()
             _render_rules_expander()
         else:
             render_sidebar_nav(
