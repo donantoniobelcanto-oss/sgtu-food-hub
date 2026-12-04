@@ -1319,7 +1319,7 @@ def _init_app_state() -> None:
     if "ui_theme" not in st.session_state:
         st.session_state.ui_theme = "light"
     if "active_role" not in st.session_state:
-        st.session_state.active_role = "student"
+        st.session_state.active_role = "admin"
     if "top_notice" not in st.session_state:
         st.session_state.top_notice = None
     if "active_student_tab" not in st.session_state:
@@ -1373,33 +1373,8 @@ def _render_sidebar_nav(tab_specs: List[Tuple[str, str]], state_key: str) -> str
     return st.session_state[state_key]
 
 
-def _render_main_nav(tab_specs: List[Tuple[str, str]], state_key: str) -> str:
-    """Компактная горизонтальная навигация; не занимает место в боковой панели."""
-    valid_ids = [tab_id for tab_id, _ in tab_specs]
-    labels = {tab_id: label for tab_id, label in tab_specs}
-    current = st.session_state.get(state_key, valid_ids[0])
-    if current not in valid_ids:
-        current = valid_ids[0]
-        st.session_state[state_key] = current
-
-    widget_key = f"topnav_{state_key}"
-    if st.session_state.get(widget_key) not in valid_ids:
-        st.session_state[widget_key] = current
-
-    selected = st.radio(
-        "Разделы",
-        options=valid_ids,
-        format_func=lambda item: labels[item],
-        horizontal=True,
-        label_visibility="collapsed",
-        key=widget_key,
-    )
-    st.session_state[state_key] = selected
-    return selected
-
-
 def _render_carrot_stick_banner(current_time: str, peak_str: str) -> None:
-    """Правила бонусов и подробная история доступны по запросу, а не занимают первый экран."""
+    """Короткий блок правил «Кнут и пряник» — показывается на входе и главной вкладке студента."""
     dark = _is_dark()
     cur_m = str_to_min(current_time)
     is_peak_now = 12 * 60 + 30 <= cur_m <= 13 * 60 + 40
@@ -1424,56 +1399,80 @@ def _render_carrot_stick_banner(current_time: str, peak_str: str) -> None:
 
     time_pill = f"{current_time} — пик, лучше предзаказ" if is_peak_now else f"{current_time} — свободное окно"
 
-    with st.expander("Скидки и бонусы · как получить больше", expanded=False):
-        st.markdown(
-            f"""
-            <div style="background:{bg};border:1px solid {brd};border-left:4px solid {BRAND_TERRA};
-                        border-radius:14px;padding:12px 16px;margin:4px 0 10px 0;">
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-                    <span style="font-size:15px;font-weight:800;color:{txt};">Система «Кнут и пряник»</span>
-                    <span style="font-size:12px;color:{sub};font-weight:600;">{time_pill} · <b>{status_pill}</b></span>
+    st.markdown(
+        f"""
+        <div style="background:{bg};border:1px solid {brd};border-left:4px solid {BRAND_TERRA};
+                    border-radius:14px;padding:12px 16px;margin:4px 0 10px 0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                <span style="font-size:16px;font-weight:800;color:{txt};">
+                    Система «Кнут и пряник» — обед без очереди и со скидкой
+                </span>
+                <span style="font-size:12px;color:{sub};font-weight:600;">
+                    {time_pill} · <b>{status_pill}</b>
+                </span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:8px;">
+                <div style="background:{card_bg};border:1px solid {card_brd};border-radius:10px;padding:8px 11px;">
+                    <span style="background:{plus_bg};color:{plus_fg};padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;">Пряник: +5…+15 Б</span>
+                    <div style="font-size:12.5px;color:{sub};margin-top:4px;">
+                        Обед или предзаказ до 13:00 и после 13:50 даёт скидку 10–30% и быструю выдачу.
+                    </div>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));gap:8px;">
-                    <div style="background:{card_bg};border:1px solid {card_brd};border-radius:10px;padding:8px 11px;">
-                        <span style="background:{plus_bg};color:{plus_fg};padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;">Пряник: +5…+15 Б</span>
-                        <div style="font-size:12.5px;color:{sub};margin-top:4px;">Обед или предзаказ в непиковое время дают баллы, скидку и более быструю выдачу.</div>
+                <div style="background:{card_bg};border:1px solid {card_brd};border-radius:10px;padding:8px 11px;">
+                    <span style="background:{minus_bg};color:{minus_fg};padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;">Кнут: -8…-15 Б</span>
+                    <div style="font-size:12.5px;color:{sub};margin-top:4px;">
+                        Невыкуп, поздняя отмена или оставленный поднос снижают баллы. Ниже 55 — скидка на паузе.
                     </div>
-                    <div style="background:{card_bg};border:1px solid {card_brd};border-radius:10px;padding:8px 11px;">
-                        <span style="background:{minus_bg};color:{minus_fg};padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;">Кнут: −8…−15 Б</span>
-                        <div style="font-size:12.5px;color:{sub};margin-top:4px;">Поздняя отмена, невыкуп и оставленная посуда снижают баллы.</div>
-                    </div>
-                    <div style="background:{card_bg};border:1px solid {card_brd};border-radius:10px;padding:8px 11px;">
-                        <span style="background:{plus_bg};color:{plus_fg};padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;">Пик: ~{peak_str}</span>
-                        <div style="font-size:12.5px;color:{sub};margin-top:4px;">В обеденный пик удобнее оформить предзаказ, а после 14:00 — забрать блюдо со скидкой.</div>
+                </div>
+                <div style="background:{card_bg};border:1px solid {card_brd};border-radius:10px;padding:8px 11px;">
+                    <span style="background:{plus_bg};color:{plus_fg};padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;">Пик по данным: ~{peak_str}</span>
+                    <div style="font-size:12.5px;color:{sub};margin-top:4px;">
+                        В пик оформляйте предзаказ в разделе «Заказ», а после 14:00 забирайте готовые блюда со скидкой.
                     </div>
                 </div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        left, right = st.columns([1.35, 1])
-        with left:
-            st.markdown("**Все критерии начисления и списания:**")
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    with st.expander("Все правила и последние события по баллам", expanded=False):
+        c_l, c_r = st.columns([1.35, 1])
+        with c_l:
+            st.markdown("**Критерии начисления и списания:**")
             _render_table(pd.DataFrame(CARROT_STICK_CRITERIA))
-        with right:
-            st.markdown("**Последние события по баллам:**")
+        with c_r:
+            st.markdown("**Последние события:**")
             _render_table(pd.DataFrame(st.session_state.carrot_stick_log[:6]))
 
 
 def _render_role_switcher_cards() -> str:
-    """Компактный переключатель режимов."""
-    cur_role = st.session_state.get("active_role", "student")
-    selected = st.radio(
-        "Режим",
-        options=["student", "admin"],
-        index=0 if cur_role == "student" else 1,
-        format_func=lambda value: "Для студента" if value == "student" else "Для управляющего",
-        horizontal=True,
-        label_visibility="collapsed",
-        key="role_switcher_radio",
-    )
-    st.session_state.active_role = selected
-    return selected
+    """Две плашки переключения режимов на главном экране."""
+    cur_role = st.session_state.get("active_role", "admin")
+    st.markdown('<div class="sgtu-role-bar">', unsafe_allow_html=True)
+    r_left, r_right = st.columns(2)
+    with r_left:
+        if st.button(
+            "Для управляющего",
+            key="role_card_admin",
+            type="primary" if cur_role == "admin" else "secondary",
+            use_container_width=True,
+        ):
+            if cur_role != "admin":
+                st.session_state.active_role = "admin"
+                st.rerun()
+    with r_right:
+        if st.button(
+            "Для студента",
+            key="role_card_student",
+            type="primary" if cur_role == "student" else "secondary",
+            use_container_width=True,
+        ):
+            if cur_role != "student":
+                st.session_state.active_role = "student"
+                st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
+    return st.session_state.get("active_role", "admin")
 
 
 def _render_theme_toggle_corner() -> None:
@@ -1819,19 +1818,6 @@ def _apply_theme_css() -> None:
             transform: translateX(10px) !important;
         }}
 
-        /* Меньше пустого пространства и более удобный вид на телефоне */
-        .block-container {{ padding-top: 1.15rem !important; padding-bottom: 2rem !important; }}
-        [data-testid="stMetric"] {{ padding: 10px 12px !important; }}
-        [data-testid="stExpander"] {{ margin-bottom: 0.35rem !important; }}
-        [role="radiogroup"] {{ gap: 0.35rem !important; flex-wrap: wrap !important; }}
-        @media (max-width: 768px) {{
-            .block-container {{ padding-left: 0.85rem !important; padding-right: 0.85rem !important; }}
-            [data-testid="stMetric"] {{ padding: 8px 9px !important; }}
-            [data-testid="stMetricValue"] div {{ font-size: 1.12rem !important; }}
-            [data-testid="stHorizontalBlock"] {{ gap: 0.55rem !important; }}
-            .stButton > button {{ min-height: 2.65rem !important; }}
-        }}
-
         /* Плавный микро-подъём для кнопок на главном экране */
         [data-testid="stMain"] .stButton > button {{
             transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease !important;
@@ -1984,86 +1970,96 @@ def _render_student_login(current_time: str, peak_str: str) -> Optional[dict]:
     if st.session_state.logged_zachetka == "GUEST":
         if "guest_student" not in st.session_state:
             st.session_state.guest_student = {
-                "zachetka": "ГОСТЬ", "fio": "Гостевой просмотр", "building": "Главный",
-                "group": "Без авторизации", "benefit": "Гость (без льгот)", "campus_score": 60,
-                "bonuses": 0, "offpeak_visits": 0, "favorites": [],
+                "zachetka": "ГОСТЬ",
+                "fio": "Гостевой просмотр",
+                "building": "Главный",
+                "group": "Без авторизации",
+                "benefit": "Гость (без льгот)",
+                "campus_score": 60,
+                "bonuses": 0,
+                "offpeak_visits": 0,
+                "favorites": [],
                 "last_reason": "Войдите по зачётке для начисления баллов «Пряник»",
             }
         return st.session_state.guest_student
 
     if st.session_state.logged_zachetka:
-        for student in students:
-            if student["zachetka"] == st.session_state.logged_zachetka:
-                return student
+        for s in students:
+            if s["zachetka"] == st.session_state.logged_zachetka:
+                return s
         st.session_state.logged_zachetka = None
 
-    st.markdown("### Вход для студента")
-    st.caption("Введите номер зачётки, чтобы сохранять избранное, собирать заказ и получать бонусы.")
-    with st.container(border=True):
-        z_input = st.text_input("Номер зачётной книжки", placeholder="Например, 260101", key="student_login_zachetka")
-        login_col, guest_col = st.columns(2)
-        with login_col:
-            if st.button("Войти", type="primary", use_container_width=True):
+    _render_carrot_stick_banner(current_time, peak_str)
+    st.markdown("### Вход по номеру зачётной книжки")
+    c1, c2 = st.columns([1.2, 1])
+
+    with c1:
+        with st.container(border=True):
+            st.subheader("Авторизация студента СГТУ")
+            z_input = st.text_input("Номер зачётной книжки:", placeholder="Например: 260101")
+            if st.button("Войти по зачётке", type="primary", use_container_width=True):
                 code = z_input.strip()
-                found = next((student for student in students if student["zachetka"] == code), None)
+                found = next((s for s in students if s["zachetka"] == code), None)
                 if found:
                     st.session_state.logged_zachetka = found["zachetka"]
                     _notify(f"Выполнен вход: {found['fio']}")
                     st.rerun()
                 else:
-                    st.error("Зачётка не найдена. Проверьте номер или создайте новую ниже.")
-        with guest_col:
-            if st.button("Посмотреть меню без входа", use_container_width=True):
+                    st.error("Зачётка не найдена. Проверьте номер или зарегистрируйте новую справа.")
+
+            if st.button("Открыть меню и очереди без входа", key="guest_login_btn", use_container_width=True):
                 st.session_state.logged_zachetka = "GUEST"
                 st.rerun()
 
-    with st.expander("Быстрый вход для демонстрации", expanded=False):
-        st.caption("Тестовые профили из демонстрационных данных.")
-        demo_cols = st.columns(3)
-        for idx, demo_student in enumerate(students[:3]):
-            with demo_cols[idx]:
-                if st.button(f"№ {demo_student['zachetka']} · {demo_student['building']}", key=f"demo_login_{idx}", use_container_width=True):
-                    st.session_state.logged_zachetka = demo_student["zachetka"]
+            st.caption("Быстрый вход для демонстрации:")
+            demo_cols = st.columns(3)
+            for i, demo_s in enumerate(students[:3]):
+                with demo_cols[i]:
+                    if st.button(f"№ {demo_s['zachetka']}\n({demo_s['building']})", use_container_width=True):
+                        st.session_state.logged_zachetka = demo_s["zachetka"]
+                        st.rerun()
+
+    with c2:
+        with st.container(border=True):
+            st.subheader("Регистрация новой зачётки")
+            new_z = st.text_input("Новый номер зачётки", value=f"2601{11 + len(students) - len(DEFAULT_STUDENTS):02d}")
+            new_fio = st.text_input("ФИО студента", placeholder="Иванов Иван Иванович")
+            new_bld = st.selectbox("Корпус обучения:", [b["short"] for b in CAMPUS_BUILDINGS])
+            new_grp = st.text_input("Учебная группа", value="Б-ИФСТ-11")
+            new_ben = st.selectbox("Категория льготы", ["Стандарт (бюджет)", "Социальная льгота", "Повышенная стипендия", "Активист профкома"])
+            if st.button("Зарегистрировать и войти", type="primary", use_container_width=True):
+                zc = new_z.strip()
+                if not zc or not new_fio.strip():
+                    st.error("Заполните номер зачётки и ФИО.")
+                elif any(s["zachetka"] == zc for s in students):
+                    st.error("Такой номер зачётки уже зарегистрирован.")
+                else:
+                    students.append(
+                        {
+                            "zachetka": zc,
+                            "fio": new_fio.strip(),
+                            "building": new_bld,
+                            "group": new_grp.strip() or "Б-ИФСТ-11",
+                            "benefit": new_ben,
+                            "campus_score": 60,
+                            "bonuses": 50,
+                            "offpeak_visits": 0,
+                            "favorites": ["Борщ"],
+                            "last_reason": "Базовый старт: 60 баллов (система «Кнут и пряник»)",
+                        }
+                    )
+                    st.session_state.logged_zachetka = zc
+                    _notify(f"Зачётка № {zc} ({new_bld}) зарегистрирована")
                     st.rerun()
 
-    with st.expander("Создать новую зачётку", expanded=False):
-        st.caption("Регистрация оставлена здесь, чтобы не отвлекать тех, кто просто хочет открыть меню.")
-        new_z = st.text_input("Номер новой зачётки", value=f"2601{11 + len(students) - len(DEFAULT_STUDENTS):02d}", key="new_student_zachetka")
-        new_fio = st.text_input("ФИО студента", placeholder="Иванов Иван Иванович", key="new_student_fio")
-        new_bld = st.selectbox("Корпус обучения", [b["short"] for b in CAMPUS_BUILDINGS], key="new_student_building")
-        new_grp = st.text_input("Учебная группа", value="Б-ИФСТ-11", key="new_student_group")
-        new_ben = st.selectbox("Категория льготы", ["Стандарт (бюджет)", "Социальная льгота", "Повышенная стипендия", "Активист профкома"], key="new_student_benefit")
-        if st.button("Зарегистрировать и войти", type="primary", use_container_width=True):
-            zc = new_z.strip()
-            if not zc or not new_fio.strip():
-                st.error("Заполните номер зачётки и ФИО.")
-            elif any(student["zachetka"] == zc for student in students):
-                st.error("Такой номер зачётки уже зарегистрирован.")
-            else:
-                students.append(
-                    {
-                        "zachetka": zc, "fio": new_fio.strip(), "building": new_bld,
-                        "group": new_grp.strip() or "Б-ИФСТ-11", "benefit": new_ben,
-                        "campus_score": 60, "bonuses": 50, "offpeak_visits": 0,
-                        "favorites": ["Борщ"],
-                        "last_reason": "Базовый старт: 60 баллов (система «Кнут и пряник»)",
-                    }
-                )
-                st.session_state.logged_zachetka = zc
-                _notify(f"Зачётка № {zc} ({new_bld}) зарегистрирована")
-                st.rerun()
-
-    with st.expander("Список демонстрационных зачёток", expanded=False):
+    with st.expander("Список действующих зачёток по корпусам"):
         demo_tbl = pd.DataFrame(
             [
-                {"Зачётка": student["zachetka"], "ФИО": student["fio"], "Корпус": student["building"], "Группа": student["group"], "Балл": student["campus_score"], "Бонусы": student["bonuses"]}
-                for student in students
+                {"Зачётка": s["zachetka"], "ФИО": s["fio"], "Корпус": s["building"], "Группа": s["group"], "Балл": s["campus_score"], "Бонусы": s["bonuses"]}
+                for s in students
             ]
         )
         _render_table(demo_tbl)
-
-    with st.expander("Как работают скидки и баллы", expanded=False):
-        st.markdown("Обед или предзаказ вне пика приносит бонусы. Поздняя отмена и невыкуп заказа могут списывать баллы. Полная таблица правил появится в профиле после входа.")
 
     return None
 
@@ -2204,60 +2200,104 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
         active_tab = "menu"
         st.session_state.active_student_tab = "menu"
 
-    nav_items = [("menu", "Меню"), ("schedule", "Пары и корпуса"), ("assistant", "Помощь")]
-    if not is_guest:
-        nav_items = [("menu", "Меню"), ("favorites", "Избранное"), ("builder", f"Заказ ({len(st.session_state.cart)})"), ("schedule", "Пары и корпуса"), ("assistant", "Помощь")]
-    active_tab = _render_main_nav(nav_items, "active_student_tab")
-
-    h1, h2 = st.columns([4.5, 1])
+    # Компактная строка статуса студента сверху (на всех вкладках)
+    h1, h2 = st.columns([4.2, 1.2])
     with h1:
         if is_guest:
-            st.markdown("### Меню СГТУ")
+            st.markdown("### Гостевой просмотр · Столовая и кафе СГТУ")
         else:
-            st.markdown(f"### Привет, {stu['fio'].split()[0]} 👋")
-            st.caption(f"Зачётка № {stu['zachetka']} · {stu['group']} · корпус {stu['building']}")
+            st.markdown(f"### {stu['fio']} · Зачётка № {stu['zachetka']} · Корпус {stu['building']}")
     with h2:
-        exit_lbl = "Войти" if is_guest else "Выйти"
+        exit_lbl = "Войти по зачётке" if is_guest else "Выйти из зачётки"
         if st.button(exit_lbl, use_container_width=True):
             st.session_state.logged_zachetka = None
             st.rerun()
 
+    # Главный обзор («Кнут и пряник», зачётка, KPI, очереди) — только на вкладке «Меню», чтобы не перегружать остальные разделы
     if active_tab == "menu":
-        # Сначала только самое полезное: очередь, скидка и блюдо дня.
-        k1, k2, k3 = st.columns(3)
-        k1.metric("Очередь в столовой", f"~{advice['wait_stol']:.1f} мин", "Сейчас")
-        if is_guest:
-            k2.metric("Скидка", "0%", "Доступна после входа")
-            k3.metric("Блюдо дня", dish_of_day, "Гостевой просмотр")
-        else:
-            k2.metric("Ваша скидка", f"{advice['discount_now']}%", tier_info["status_short"])
-            k3.metric("Бонусы", f"{stu['bonuses']} Б", f"Рейтинг {stu['campus_score']}/100")
-        if not is_guest:
-            st.caption(f"Товар дня: **{dish_of_day}** · В корзине: {len(st.session_state.cart)} поз. · {get_current_pair_status(current_time)}")
-        else:
-            st.caption(f"Товар дня: **{dish_of_day}** · {get_current_pair_status(current_time)}")
-
-        if is_guest:
-            st.info("Сейчас открыт гостевой режим. Войдите по зачётке, чтобы добавлять блюда в заказ и избранное.")
-        elif advice["is_peak"]:
-            st.warning(f"Сейчас обеденный пик. Удобнее оформить предзаказ; в непиковое время скидка может быть до {tier_info['offpeak_discount_pct']}%.")
-        elif advice["is_happy_hour"]:
-            st.success(f"Сейчас свободное окно: действует скидка {advice['discount_now']}% и начисляются бонусы.")
-        else:
-            st.caption(f"{get_current_pair_status(current_time)} · товар дня: {dish_of_day}")
-
-        with st.expander("Моя зачётка и статус кампуса", expanded=False):
-            if not is_guest:
-                st.markdown(f"**{stu['fio']}** · {stu['benefit']} · {tier_info['tier']}")
-                st.write(f"Группа: {stu['group']} · Корпус: {stu['building']}")
-                st.write(f"Последнее изменение баллов: {stu['last_reason']}")
-                st.write(f"Посещений вне пика: {stu['offpeak_visits']}")
-            else:
-                st.write("Гостевой просмотр без персональных скидок и бонусного счёта.")
         _render_carrot_stick_banner(current_time, peak_str)
 
-        with st.expander(f"Сравнить очереди в столовой и кафе · {current_time}", expanded=False):
-            st.markdown("Посмотрите, где сейчас быстрее получить заказ.")
+        card_col, kpi_col = st.columns([1.25, 2])
+        with card_col:
+            if is_guest:
+                card_grad = "linear-gradient(135deg, #3A302B 0%, #6B564A 100%)"
+                st.markdown(
+                    f"""
+                    <div style="background:{card_grad};color:#FFFFFF;border-radius:18px;padding:18px 20px;box-shadow:0 10px 24px rgba(30,28,27,0.22);">
+                        <div style="display:flex;justify-content:space-between;font-size:12px;opacity:0.92;">
+                            <span>ГОСТЕВОЙ РЕЖИМ · СГТУ</span>
+                            <span>ТОЛЬКО ПРОСМОТР</span>
+                        </div>
+                        <div style="font-size:19px;font-weight:700;margin:10px 0 4px 0;color:#FFFFFF;">Гость кампуса</div>
+                        <div style="font-size:13px;opacity:0.92;margin-bottom:12px;color:#FFFFFF;">
+                            Доступны меню, расписание пар и ответы на вопросы.
+                        </div>
+                        <div style="border-top:1px solid rgba(255,255,255,0.28);padding-top:10px;font-size:12.5px;">
+                            Заказы, избранное и оценки открываются после входа по зачётке.
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            else:
+                card_grad = (
+                    "linear-gradient(135deg, #7D3324 0%, #A84A32 100%)"
+                    if tier_info["status_short"] == "Риск"
+                    else "linear-gradient(135deg, #3E2F28 0%, #6F5243 52%, #B87A56 100%)"
+                )
+                st.markdown(
+                    f"""
+                    <div style="background:{card_grad};color:#FFFFFF;border-radius:18px;padding:18px 20px;box-shadow:0 10px 24px rgba(30,28,27,0.22);">
+                        <div style="display:flex;justify-content:space-between;font-size:12px;opacity:0.92;">
+                            <span>ЗАЧЁТКА СГТУ · {stu['building'].upper()}</span>
+                            <span>{tier_info['tier'].upper()}</span>
+                        </div>
+                        <div style="font-size:19px;font-weight:700;margin:10px 0 4px 0;color:#FFFFFF;">{stu['fio']}</div>
+                        <div style="font-size:13px;opacity:0.92;margin-bottom:12px;color:#FFFFFF;">
+                            Зачётка № <b>{stu['zachetka']}</b> · {stu['group']} · {stu['benefit']}
+                        </div>
+                        <div style="display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.28);padding-top:10px;font-size:13px;">
+                            <span>Рейтинг: <b>{stu['campus_score']}/100</b></span>
+                            <span>Бонусы: <b>{stu['bonuses']} Б</b></span>
+                            <span>Скидка: <b>{advice['discount_now']}%</b></span>
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+        with kpi_col:
+            k1, k2, k3 = st.columns(3)
+            k1.metric("Очередь в столовой", f"~{advice['wait_stol']} мин", "Пик после 3-й пары" if advice["is_peak"] else "Свободное окно")
+            if is_guest:
+                k2.metric("Скидка по зачётке", "0%", "Войдите по зачётке")
+                k3.metric("Товар дня", dish_of_day, "Режим просмотра")
+            else:
+                k2.metric("Скидка по зачётке", f"{advice['discount_now']}%", f"Статус: {tier_info['status_short']}")
+                k3.metric("Товар дня", dish_of_day, f"В заказе: {len(st.session_state.cart)} поз.")
+
+            st.caption(f"**Расписание ({current_time}):** {get_current_pair_status(current_time)}")
+            if is_guest:
+                st.info(
+                    f"**Гостевой режим ({current_time}):** ожидание в столовой ~**{advice['wait_stol']} мин**. "
+                    "Войдите по номеру зачётки для предзаказов, избранного и скидок."
+                )
+            elif advice["is_peak"]:
+                st.warning(
+                    f"**Пик после 3-й пары ({current_time}, очередь ~{advice['wait_stol']} мин).** "
+                    f"Оформите предзаказ в разделе «Заказ» до 13:00 (+5 Б) или на 13:50+ (+6 Б) со скидкой {tier_info['offpeak_discount_pct']}%."
+                )
+            elif advice["is_happy_hour"]:
+                st.success(
+                    f"**Счастливый час ({current_time}):** скидка **{advice['discount_now']}%** на готовые блюда и **+6 Б** по системе «Кнут и пряник»."
+                )
+            else:
+                st.success(
+                    f"**Свободное окно ({current_time}):** очередь ~**{advice['wait_stol']} мин**, скидка **{advice['discount_now']}%** и **+5 Б** за обед или предзаказ."
+                )
+
+        with st.container(border=True):
+            st.markdown(f"#### Очереди прямо сейчас ({current_time})")
             stol_note = "Только просмотр" if is_guest else f"Скидка {advice['discount_now']}%"
             points = [("Столовая", advice["wait_stol"], stol_note)] + [
                 (loc, w, "Соседнее кафе") for loc, w in advice["cafe_waits"].items()
@@ -2297,12 +2337,13 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
                             total_p = sum(p["final_price"] for p in picked)
                             _notify(f"Добавлено: {names_txt} ({total_p} ₽). Перейдите в «Заказ» для оплаты.")
                             st.rerun()
-        st.subheader("Что будем есть?")
-        search_q = st.text_input("Найти блюдо", placeholder="Например, курица, борщ или гречка")
-        with st.expander("Фильтры и сортировка", expanded=False):
-            f1, f2, f3 = st.columns(3)
-            cat_filter = f1.selectbox("Категория", ["Все", "Горячее", "Супы", "Салаты", "Закуски", "Напитки", "Выпечка"])
-            avail_filter = f2.selectbox("Наличие", ["Все (нет в наличии внизу)", "Только в наличии", "Быстро (до 6 мин)"])
+
+        with st.container(border=True):
+            st.subheader("Поиск и фильтры меню")
+            f1, f2, f3, f4 = st.columns([1.8, 1.1, 1.1, 1.2])
+            search_q = f1.text_input("Поиск по названию или составу:", placeholder="курица, борщ, гречка, сыр...")
+            cat_filter = f2.selectbox("Категория:", ["Все", "Горячее", "Супы", "Салаты", "Закуски", "Напитки", "Выпечка"])
+            avail_filter = f3.selectbox("Наличие:", ["Все (нет в наличии внизу)", "Только в наличии", "Быстро (до 6 мин)"])
             sort_options = (
                 [
                     "По умолчанию (Товар дня -> Популярные)",
@@ -2322,12 +2363,13 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
                     "Меньше калорий",
                 ]
             )
-            sort_mode = f3.selectbox("Сортировка", sort_options)
-            st.caption("Дополнительные ограничения")
-            g1, g2, g3 = st.columns([1.6, 1, 1])
-            price_range = g1.slider("Цена (₽)", 80, 260, (80, 260), 10)
-            no_dairy = g2.checkbox("Без молочного", value=False)
-            only_halal = g3.checkbox("Только халяль", value=False)
+            sort_mode = f4.selectbox("Сортировка:", sort_options)
+
+            with st.expander("Дополнительные фильтры (цена, без молочного, халяль)", expanded=False):
+                g1, g2, g3 = st.columns([1.6, 1.0, 1.0])
+                price_range = g1.slider("Ценовой диапазон (₽):", 80, 260, (80, 260), 10)
+                no_dairy = g2.checkbox("Без молочного", value=False)
+                only_halal = g3.checkbox("Только халяль", value=False)
 
         filtered = []
         q_low = search_q.lower().strip()
@@ -2369,21 +2411,8 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
         if not filtered:
             st.info("По выбранным фильтрам блюд не найдено.")
         else:
-            initial_items = filtered[:4]
-            for item in initial_items:
+            for item in filtered:
                 _render_dish_card(item, stu, "all", is_guest=is_guest)
-            remaining_items = filtered[4:]
-            show_all_key = "show_all_menu_items"
-            if remaining_items and not st.session_state.get(show_all_key, False):
-                if st.button(f"Показать остальные блюда · ещё {len(remaining_items)}", key="show_more_menu_items", use_container_width=True):
-                    st.session_state[show_all_key] = True
-                    st.rerun()
-            elif remaining_items:
-                for item in remaining_items:
-                    _render_dish_card(item, stu, "all_more", is_guest=is_guest)
-                if st.button("Свернуть список блюд", key="hide_more_menu_items", use_container_width=True):
-                    st.session_state[show_all_key] = False
-                    st.rerun()
 
     elif active_tab == "favorites" and not is_guest:
         fav_items = [m for m in menu_items if m["is_fav"]]
@@ -2516,8 +2545,9 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
                     _render_table(pd.DataFrame(st.session_state.orders_history[:5]))
 
     elif active_tab == "schedule":
-        _render_pairs_schedule_block(current_time)
-        with st.expander("Подробная загруженность 8 корпусов", expanded=False):
+        with st.container(border=True):
+            _render_pairs_schedule_block(current_time)
+        with st.container(border=True):
             st.subheader("Загруженность по 8 корпусам СГТУ (08:00–19:30)")
             _render_campus_buildings_charts(slots_df, bld_df)
             st.markdown("**Сводная оценка по 8 корпусам СГТУ:**")
@@ -2555,20 +2585,16 @@ def render_admin_view(
     total_outflow = int(sub_kpi["Ушло в кафе (аналог)"].sum()) if not sub_kpi.empty else 0
     avg_overpay = int(round(sub_kpi["Переплата студента (₽)"].mean())) if not sub_kpi.empty else 0
 
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Очередь в пик столовой", f"~{sp['max_wait_val']:.1f} мин", f"Пик чеков: {sp['peak_stol_str']}")
+    k2.metric("Лаг перелива в кафе", f"+{sp['best_lag_all']} мин", f"Корреляция r = {sp['best_r_all']:.2f}")
+    k3.metric("Переток в кафе (аналоги)", f"{total_outflow} порц.", f"Переплата ~{avg_overpay} ₽")
+    k4.metric("Сокращение списаний к 15:00", f"-{sim_base['writeoff_reduction_pct']}%", f"~{sim_base['saved_portions_day']} порц./день")
+
     active_adm = st.session_state.get("active_admin_tab", "lag")
     if active_adm not in ("lag", "sub", "rules"):
         active_adm = "lag"
         st.session_state.active_admin_tab = "lag"
-    active_adm = _render_main_nav(
-        [("lag", "Нагрузка"), ("sub", "Блюда-заместители"), ("rules", "Правила и прогноз")],
-        "active_admin_tab",
-    )
-    with st.expander("Ключевые показатели", expanded=False):
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Очередь в пик столовой", f"~{sp['max_wait_val']:.1f} мин", f"Пик чеков: {sp['peak_stol_str']}")
-        k2.metric("Лаг перелива в кафе", f"+{sp['best_lag_all']} мин", f"Корреляция r = {sp['best_r_all']:.2f}")
-        k3.metric("Переток в кафе (аналоги)", f"{total_outflow} порц.", f"Переплата ~{avg_overpay} ₽")
-        k4.metric("Сокращение списаний к 15:00", f"-{sim_base['writeoff_reduction_pct']}%", f"~{sim_base['saved_portions_day']} порц./день")
 
     if active_adm == "lag":
         dark = _is_dark()
@@ -2844,27 +2870,66 @@ def main() -> None:
     st.set_page_config(
         page_title="СГТУ | Умный фуд-хаб",
         layout="wide",
-        initial_sidebar_state="collapsed",
+        initial_sidebar_state="expanded",
     )
 
     _init_app_state()
     _apply_theme_css()
 
-    st.markdown("### СГТУ · Умный фуд-хаб")
+    cur_role = st.session_state.get("active_role", "admin")
+    with st.sidebar:
+        st.markdown("## Умный фуд-хаб · СГТУ")
+        st.divider()
+
+        if cur_role == "student":
+            logged = st.session_state.get("logged_zachetka")
+            if logged == "GUEST":
+                _render_sidebar_nav(
+                    [
+                        ("menu", "Меню"),
+                        ("schedule", "Расписание и корпуса"),
+                        ("assistant", "Вопросы по меню"),
+                    ],
+                    "active_student_tab",
+                )
+            elif logged:
+                cur_stu = next((s for s in st.session_state.students_db if s["zachetka"] == logged), None)
+                fav_cnt = len(cur_stu["favorites"]) if cur_stu else 0
+                cart_cnt = len(st.session_state.cart)
+                _render_sidebar_nav(
+                    [
+                        ("menu", "Меню"),
+                        ("favorites", f"Избранное ({fav_cnt})"),
+                        ("builder", f"Заказ ({cart_cnt})"),
+                        ("schedule", "Расписание и корпуса"),
+                        ("assistant", "Вопросы по меню"),
+                    ],
+                    "active_student_tab",
+                )
+            else:
+                st.caption("Войдите по зачётке или откройте меню без входа.")
+        else:
+            _render_sidebar_nav(
+                [
+                    ("lag", "Нагрузка точек"),
+                    ("sub", "Топ блюд-заместителей"),
+                    ("rules", "Рекомендации для управляющего"),
+                ],
+                "active_admin_tab",
+            )
+
+        st.divider()
+        demo_times = ["08:30", "11:20", "12:30", "12:50", "13:15", "14:15", "15:30", "17:15", "18:30"]
+        current_time = st.select_slider("Демо-время кампуса (до 19:30):", options=demo_times, value="13:15")
+
+        st.divider()
+        with st.expander("Загрузить таблицы данных (CSV)", expanded=False):
+            f_caf = st.file_uploader("Транзакции столовой", type=["csv"])
+            f_adj = st.file_uploader("Транзакции соседних кафе", type=["csv"])
+            f_map = st.file_uploader("Соответствие блюд меню", type=["csv"])
+
     _render_theme_toggle_corner()
     active_role = _render_role_switcher_cards()
-
-    # Время демонстрации и загрузка CSV остаются доступны, но не занимают первый экран.
-    with st.sidebar:
-        st.markdown("## Настройки")
-        demo_times = ["08:30", "11:20", "12:30", "12:50", "13:15", "14:15", "15:30", "17:15", "18:30"]
-        current_time = st.select_slider("Демо-время кампуса", options=demo_times, value="13:15", key="demo_campus_time")
-        st.caption("Для проверки очередей, скидок и расписания.")
-        st.divider()
-        st.markdown("**Загрузка данных**")
-        f_caf = st.file_uploader("Транзакции столовой", type=["csv"], key="upload_caf_csv")
-        f_adj = st.file_uploader("Транзакции соседних кафе", type=["csv"], key="upload_adj_csv")
-        f_map = st.file_uploader("Соответствие блюд меню", type=["csv"], key="upload_map_csv")
 
     caf_df, adj_df, map_df, _src_label = load_all_datasets(
         f_caf.getvalue() if f_caf else None,
