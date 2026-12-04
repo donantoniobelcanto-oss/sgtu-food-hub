@@ -1385,6 +1385,155 @@ def _render_sidebar_nav(tab_specs: List[Tuple[str, str]], state_key: str) -> str
     return st.session_state[state_key]
 
 
+def _render_carrot_stick_hero(current_time: str) -> None:
+    """Компактный главный блок идеи «Кнут и пряник» в самом начале экрана — умная логистика очередей."""
+    dark = _is_dark()
+    cur_m = str_to_min(current_time)
+    is_peak_now = 12 * 60 + 30 <= cur_m <= 13 * 60 + 40
+
+    logged = st.session_state.get("logged_zachetka")
+    stu = None
+    if logged and logged != "GUEST":
+        stu = next((s for s in st.session_state.students_db if s["zachetka"] == logged), None)
+
+    if dark:
+        hero_bg = "linear-gradient(135deg, #28201C 0%, #352923 100%)"
+        hero_brd = "#5D4A3F"
+        pill_bg = "#201916"
+        pill_brd = "#4A3B33"
+        txt_main = "#F6EEE7"
+        txt_sub = "#D2C2B6"
+        accent = BRAND_PEACH
+        plus_bg, plus_fg = "#433127", "#F8CBAD"
+        minus_bg, minus_fg = "#4B2924", "#F5A896"
+        route_bg, route_fg = "#3A2E27", "#E9C7AE"
+        bar_track = "#1E1815"
+    else:
+        hero_bg = "linear-gradient(135deg, #FFFBF7 0%, #F4E7DA 100%)"
+        hero_brd = "#DFC3AC"
+        pill_bg = "#FFFFFF"
+        pill_brd = "#E8D7C8"
+        txt_main = "#3B2E28"
+        txt_sub = "#6D5C52"
+        accent = "#9C5F3B"
+        plus_bg, plus_fg = "#F6E2D1", "#7D482A"
+        minus_bg, minus_fg = "#FBE4DF", "#9E3B27"
+        route_bg, route_fg = "#EFE3D7", "#5E4333"
+        bar_track = "#E6D7C9"
+
+    win_badge = (
+        f'<span style="background:{minus_bg};color:{minus_fg};padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;">'
+        f'🔥 Сейчас {current_time} · Пик — выгоднее предзаказ</span>'
+        if is_peak_now
+        else f'<span style="background:{plus_bg};color:{plus_fg};padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;">'
+        f'✨ Сейчас {current_time} · Окно скидок (+5…+6 Б)</span>'
+    )
+
+    if stu is not None:
+        t_inf = get_student_tier(stu["bonuses"], stu["benefit"], stu["campus_score"])
+        score = int(stu["campus_score"])
+        pct = max(0, min(100, score))
+        bar_fill = ACCENT_RED if score < 55 else f"linear-gradient(90deg, {BRAND_MOCHA} 0%, {BRAND_TERRA} 55%, {BRAND_PEACH} 100%)"
+        right_status = (
+            f'<span style="background:{plus_bg};color:{plus_fg};padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;">'
+            f'Твой рейтинг: {score}/100 · {t_inf["status_short"]}</span>'
+        )
+        footer_html = (
+            f'<div style="margin-top:10px;">'
+            f'<div style="width:100%;height:7px;background:{bar_track};border-radius:999px;overflow:hidden;">'
+            f'<div style="width:{pct}%;height:100%;background:{bar_fill};border-radius:999px;"></div></div>'
+            f'<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:5px;font-size:11.5px;color:{txt_sub};">'
+            f'<span><b>&lt; 55</b> Риск (0%)</span>'
+            f'<span><b>55–69</b> Норма (5–10%)</span>'
+            f'<span><b>70–89</b> Хорошо (до 25%)</span>'
+            f'<span><b>90–100</b> Лидер (до 30%)</span>'
+            f'</div></div>'
+        )
+    else:
+        right_status = (
+            f'<span style="background:{route_bg};color:{route_fg};padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;">'
+            f'Старт 60 Б → Скидка до 30%</span>'
+        )
+        footer_html = (
+            f'<div style="margin-top:9px;padding-top:7px;border-top:1px solid {pill_brd};'
+            f'display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:11.5px;color:{txt_sub};">'
+            f'<span><b>Уровни:</b> &lt;55 Риск (скидки на паузе)</span>'
+            f'<span><b>55–69</b> Норма (5–10%)</span>'
+            f'<span><b>70–89</b> Хорошо (до 25%)</span>'
+            f'<span><b>90–100</b> Лидер (до 30%)</span>'
+            f'</div>'
+        )
+
+    st.markdown(
+        f"""
+        <div style="
+            background:{hero_bg};
+            border:1.5px solid {hero_brd};
+            border-left:5px solid {BRAND_TERRA};
+            border-radius:16px;
+            padding:14px 18px 12px 18px;
+            margin:2px 0 8px 0;
+            box-shadow:0 6px 20px rgba(42, 30, 24, 0.10);
+        ">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <div>
+                    <span style="font-size:18px;font-weight:800;color:{txt_main};letter-spacing:-0.2px;">
+                        ⚖️ Кнут и пряник — умная логистика очередей СГТУ
+                    </span>
+                    <div style="font-size:12.5px;color:{txt_sub};margin-top:1px;">
+                        Управляй своим временем обеда: проходи без очереди, копи рейтинг и плати до 30% меньше.
+                    </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                    {win_badge}
+                    {right_status}
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px;">
+                <div style="background:{pill_bg};border:1px solid {pill_brd};border-radius:12px;padding:10px 12px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                        <span style="font-size:13.5px;font-weight:800;color:{txt_main};">🍪 Пряник · Двигай обед</span>
+                        <span style="background:{plus_bg};color:{plus_fg};padding:1px 7px;border-radius:8px;font-size:11.5px;font-weight:800;">+5…+15 Б</span>
+                    </div>
+                    <div style="font-size:12.5px;color:{txt_sub};line-height:1.35;">
+                        Обед/предзаказ <b>до 13:00</b> (+5 Б) или <b>после 13:50</b> (+6 Б) → <b>скидка 10–30%</b> и без очереди.
+                    </div>
+                </div>
+                <div style="background:{pill_bg};border:1px solid {pill_brd};border-radius:12px;padding:10px 12px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                        <span style="font-size:13.5px;font-weight:800;color:{txt_main};">⚡ Кнут · Не тормози зал</span>
+                        <span style="background:{minus_bg};color:{minus_fg};padding:1px 7px;border-radius:8px;font-size:11.5px;font-weight:800;">–8…–15 Б</span>
+                    </div>
+                    <div style="font-size:12.5px;color:{txt_sub};line-height:1.35;">
+                        Поздняя отмена, невыкуп предзаказа, неубранный поднос или обход очереди → <b>&lt;55 Б = скидки 0%</b>.
+                    </div>
+                </div>
+                <div style="background:{pill_bg};border:1px solid {pill_brd};border-radius:12px;padding:10px 12px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                        <span style="font-size:13.5px;font-weight:800;color:{txt_main};">🧭 Логистика потока</span>
+                        <span style="background:{route_bg};color:{route_fg};padding:1px 7px;border-radius:8px;font-size:11.5px;font-weight:800;">Пик 13:00–13:40</span>
+                    </div>
+                    <div style="font-size:12.5px;color:{txt_sub};line-height:1.35;">
+                        <b>До 13:00 / 13:50+</b> — зал свободен (~2 мин). <b>В большую перемену</b> — бери предзаказ в Конструкторе.
+                    </div>
+                </div>
+            </div>
+            {footer_html}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    with st.expander("📜 Подробнее: все правила и журнал баллов «Кнут и пряник»", expanded=False):
+        c_l, c_r = st.columns([1.35, 1])
+        with c_l:
+            st.markdown("**Критерии начисления и списания:**")
+            _render_table(pd.DataFrame(CARROT_STICK_CRITERIA))
+        with c_r:
+            st.markdown("**Последние события кампуса:**")
+            _render_table(pd.DataFrame(st.session_state.carrot_stick_log[:6]))
+
+
 def _render_role_switcher_cards() -> str:
     """Две крупные кликабельные плашки переключения режимов на главном экране."""
     cur_role = st.session_state.get("active_role", "student")
@@ -1392,7 +1541,7 @@ def _render_role_switcher_cards() -> str:
     r_left, r_right = st.columns(2)
     with r_left:
         if st.button(
-            "🎓  Студент · Личный кабинет и меню",
+            "🎓  Студент · Меню, предзаказ и баллы",
             key="role_card_student",
             type="primary" if cur_role == "student" else "secondary",
             use_container_width=True,
@@ -1402,7 +1551,7 @@ def _render_role_switcher_cards() -> str:
                 st.rerun()
     with r_right:
         if st.button(
-            "📊  Глубокая аналитика и симулятор",
+            "📊  Аналитика · Эффект «Кнута и пряника»",
             key="role_card_admin",
             type="primary" if cur_role == "admin" else "secondary",
             use_container_width=True,
@@ -2314,8 +2463,8 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
                         st.rerun()
 
     # Активная вкладка управляется из левой боковой панели (позиция не сбрасывается)
-    valid_st_tabs = ["menu", "schedule", "heatmaps", "carrot_stick", "assistant"] if is_guest else [
-        "menu", "favorites", "builder", "schedule", "heatmaps", "carrot_stick", "assistant"
+    valid_st_tabs = ["menu", "schedule", "heatmaps", "assistant"] if is_guest else [
+        "menu", "favorites", "builder", "schedule", "heatmaps", "assistant"
     ]
     active_tab = st.session_state.get("active_student_tab", "menu")
     if active_tab not in valid_st_tabs:
@@ -2598,106 +2747,6 @@ def render_student_view(caf_df: pd.DataFrame, adj_df: pd.DataFrame, current_time
             fig_svc.update_layout(title="Среднее время обслуживания в Столовой (пик — 13:00)")
             _render_static_chart(fig_svc, 285)
 
-    elif active_tab == "carrot_stick":
-        dark = _is_dark()
-        card_inner_bg = "#231D1A" if dark else "#FBF7F3"
-        row_brd = "#443832" if dark else "#EAE0D6"
-        txt_main = "#F5ECE4" if dark else "#3E322C"
-        txt_muted = "#C8B8AC" if dark else "#78685E"
-        plus_bg, plus_fg = ("#3E2F26", "#F8CBAD") if dark else ("#F5E4D5", "#7D4A2D")
-        minus_bg, minus_fg = ("#472722", "#F7A694") if dark else ("#FCE6E1", "#9C3B28")
-        bar_track = "#3A2F2A" if dark else "#EAE0D6"
-
-        with st.container(border=True):
-            st.subheader("⚖️ Кнут и пряник — коротко и по делу")
-
-            # Визуальная шкала рейтинга и уровней скидок
-            score = 60 if is_guest else int(stu["campus_score"])
-            pct = max(0, min(100, score))
-            cur_lvl = "Гость (старт 60)" if is_guest else f"{tier_info['status_short']} · скидка {advice['discount_now']}%"
-            bar_fill = ACCENT_RED if score < 55 else f"linear-gradient(90deg, {BRAND_MOCHA} 0%, {BRAND_TERRA} 55%, {BRAND_PEACH} 100%)"
-
-            tiers_meta = [
-                ("Риск", "< 55", "Скидки на паузе", score < 55 and not is_guest),
-                ("Норма", "55–69", "Скидка 5–10%", 55 <= score < 70 and not is_guest),
-                ("Хорошо", "70–89", "Скидка до 25%", 70 <= score < 90 and not is_guest),
-                ("Лидер", "90–100", "До 30% + ранний доступ", score >= 90 and not is_guest),
-            ]
-            tier_chips = []
-            for t_name, t_rng, t_perk, is_now in tiers_meta:
-                ch_bg = (BRAND_PEACH if not dark else "#46352C") if is_now else card_inner_bg
-                ch_brd = BRAND_TERRA if is_now else row_brd
-                ch_title_c = ("#3A2C25" if not dark else "#F8CBAD") if is_now else txt_main
-                ch_sub_c = ("#5A4336" if not dark else "#E8D7CA") if is_now else txt_muted
-                tier_chips.append(
-                    f'<div style="flex:1;min-width:130px;background:{ch_bg};border:1.5px solid {ch_brd};'
-                    f'border-radius:12px;padding:10px 12px;">'
-                    f'<div style="font-size:13px;font-weight:700;color:{ch_title_c};">{t_name} ({t_rng})</div>'
-                    f'<div style="font-size:12px;color:{ch_sub_c};margin-top:2px;">{t_perk}</div>'
-                    f'</div>'
-                )
-
-            st.markdown(
-                f"""
-                <div style="background:{card_inner_bg};border:1px solid {row_brd};border-radius:14px;padding:16px 18px;margin-bottom:14px;">
-                    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-                        <span style="font-size:15px;font-weight:700;color:{txt_main};">Твой рейтинг: {score} / 100</span>
-                        <span style="font-size:13px;font-weight:600;color:{BRAND_PEACH if dark else BRAND_TERRA};">{cur_lvl}</span>
-                    </div>
-                    <div style="width:100%;height:12px;background:{bar_track};border-radius:999px;overflow:hidden;margin-bottom:14px;">
-                        <div style="width:{pct}%;height:100%;background:{bar_fill};border-radius:999px;"></div>
-                    </div>
-                    <div style="display:flex;gap:10px;flex-wrap:wrap;">{''.join(tier_chips)}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-            # 2 компактные визуальные колонки вместо длинной таблицы
-            col_plus, col_minus = st.columns(2)
-            pryanik_short = [
-                ("+5 Б", "Предзаказ или обед до 13:00", "Без очереди до большой перемены"),
-                ("+6 Б", "Обед после 13:50", "Спад потока + максимальная скидка"),
-                ("+15 Б", "5 визитов подряд вне пика", "Бонус за полезную привычку"),
-                ("+2 Б", "Оценка блюда в меню", "До 3 отзывов в неделю"),
-            ]
-            knut_short = [
-                ("-8 Б", "Поздняя отмена предзаказа", "Если отменил меньше чем за 15 мин"),
-                ("-10 Б", "Неубранный поднос в зале", "Тормозит посадку других студентов"),
-                ("-12 Б", "Невыкуп предзаказа", "Еда приготовлена, но заказ не забрали"),
-                ("-15 Б", "Проход без очереди в пик", "Порядок на раздаче после 3-й пары"),
-            ]
-
-            def _render_compact_card(title_txt: str, items_list: list, badge_bg: str, badge_fg: str) -> str:
-                rows_html = []
-                for pts, title, hint in items_list:
-                    rows_html.append(
-                        f'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid {row_brd};">'
-                        f'<span style="min-width:56px;text-align:center;background:{badge_bg};color:{badge_fg};'
-                        f'font-weight:800;font-size:13px;padding:5px 8px;border-radius:10px;">{pts}</span>'
-                        f'<div><div style="font-size:14px;font-weight:700;color:{txt_main};">{title}</div>'
-                        f'<div style="font-size:12px;color:{txt_muted};">{hint}</div></div></div>'
-                    )
-                return (
-                    f'<div style="background:{card_inner_bg};border:1px solid {row_brd};border-radius:14px;padding:14px 16px;">'
-                    f'<div style="font-size:15px;font-weight:700;color:{txt_main};margin-bottom:6px;">{title_txt}</div>'
-                    f'{"".join(rows_html)}</div>'
-                )
-
-            with col_plus:
-                st.markdown(_render_compact_card("🍪 Пряник — за что дают баллы", pryanik_short, plus_bg, plus_fg), unsafe_allow_html=True)
-            with col_minus:
-                st.markdown(_render_compact_card("⚡ Кнут — за что снимают", knut_short, minus_bg, minus_fg), unsafe_allow_html=True)
-
-            st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
-            st.info("💡 **Главное правило:** держи рейтинг **70+** — получай скидку до **25–30%** каждый день. Ниже **55** — скидки ставятся на паузу до возврата баллов.")
-
-            with st.expander("📜 Последние события и полная таблица правил", expanded=False):
-                st.markdown("**Последние начисления и списания:**")
-                _render_table(pd.DataFrame(st.session_state.carrot_stick_log[:6]))
-                st.markdown("**Полный перечень критериев (для справки):**")
-                _render_table(pd.DataFrame(CARROT_STICK_CRITERIA))
-
     elif active_tab == "assistant":
         with st.container(border=True):
             st.subheader("🤖 Ассистент по меню, расписанию пар и баллам")
@@ -2723,7 +2772,7 @@ def render_admin_view(
     _current_time: str,
 ) -> None:
     """Режим «Глубокая аналитика» — 3 чистые вкладки (остальные разделы перенесены к студенту)."""
-    st.markdown("### 📊 Глубокая аналитика «Умного фуд-хаба» СГТУ")
+    st.markdown("### 📊 Глубокая аналитика · Логистика потоков и эффект «Кнута и пряника»")
 
     sp = compute_spillover_analysis(caf_df, adj_df)
     slots_df, _bld_df = compute_campus_buildings_load()
@@ -2973,8 +3022,8 @@ def main() -> None:
     ensure_light_theme_config()
 
     st.set_page_config(
-        page_title="СГТУ | Умный фуд-хаб (Корпуса и пары)",
-        page_icon="🍽️",
+        page_title="СГТУ | Кнут и пряник — Умный фуд-хаб",
+        page_icon="⚖️",
         layout="wide",
         initial_sidebar_state="expanded",
     )
@@ -2982,16 +3031,13 @@ def main() -> None:
     _init_app_state()
     _apply_theme_css()
 
-    # Верхняя панель (уведомление + тема) и две плашки режимов на главном экране
-    _render_theme_toggle_corner()
-    active_role = _render_role_switcher_cards()
-
-    # Боковая панель: навигация по вкладкам (с выдвижением при наведении) + демо-время + загрузка CSV
+    # Боковая панель: навигация по вкладкам (без отдельной вкладки «Кнут и пряник») + демо-время + загрузка CSV
+    cur_role = st.session_state.get("active_role", "student")
     with st.sidebar:
-        st.markdown("## 🍽️ Умный фуд-хаб СГТУ")
+        st.markdown("## ⚖️ Кнут и пряник · СГТУ")
         st.divider()
 
-        if active_role == "student":
+        if cur_role == "student":
             logged = st.session_state.get("logged_zachetka")
             if logged == "GUEST":
                 _render_sidebar_nav(
@@ -2999,7 +3045,6 @@ def main() -> None:
                         ("menu", "🍽️  Полное меню"),
                         ("schedule", "🕐  Пары и корпуса"),
                         ("heatmaps", "🔥  Тепловые карты"),
-                        ("carrot_stick", "⚖️  Кнут и пряник"),
                         ("assistant", "🤖  Ассистент"),
                     ],
                     "active_student_tab",
@@ -3015,13 +3060,12 @@ def main() -> None:
                         ("builder", f"🛒  Конструктор ({cart_cnt})"),
                         ("schedule", "🕐  Пары и корпуса"),
                         ("heatmaps", "🔥  Тепловые карты"),
-                        ("carrot_stick", "⚖️  Кнут и пряник"),
                         ("assistant", "🤖  Ассистент"),
                     ],
                     "active_student_tab",
                 )
             else:
-                st.caption("Войдите по зачётке или как гость, чтобы открыть разделы меню.")
+                st.caption("Войдите по зачётке или как гость, чтобы открыть разделы.")
         else:
             _render_sidebar_nav(
                 [
@@ -3041,6 +3085,11 @@ def main() -> None:
             f_caf = st.file_uploader("Транзакции столовой", type=["csv"])
             f_adj = st.file_uploader("Транзакции соседних кафе", type=["csv"])
             f_map = st.file_uploader("Соответствие блюд меню", type=["csv"])
+
+    # Главный экран: верхняя панель → главный блок идеи «Кнут и пряник» → 2 плашки режимов
+    _render_theme_toggle_corner()
+    _render_carrot_stick_hero(current_time)
+    active_role = _render_role_switcher_cards()
 
     caf_df, adj_df, map_df, _src_label = load_all_datasets(
         f_caf.getvalue() if f_caf else None,
